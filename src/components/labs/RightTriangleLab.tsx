@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { Eye, EyeOff, RotateCcw } from 'lucide-react';
 import {
   atanD,
   cosD,
@@ -15,6 +15,7 @@ type RightMode = 'catetos' | 'hip-ang' | 'cat-ang';
 
 export function RightTriangleLab() {
   const [mode, setMode] = useState<RightMode>('catetos');
+  const [showData, setShowData] = useState(false);
   const [bVal, setBVal] = useState(6);
   const [cVal, setCVal] = useState(9);
   const [aVal, setAVal] = useState(12);
@@ -26,6 +27,12 @@ export function RightTriangleLab() {
     setCVal(9);
     setAVal(12);
     setAngleB(35);
+    setShowData(false);
+  };
+
+  const handleModeChange = (next: RightMode) => {
+    setMode(next);
+    setShowData(false);
   };
 
   let a: number;
@@ -56,8 +63,21 @@ export function RightTriangleLab() {
 
   const area = (b * c) / 2;
 
+  // Which elements are directly set by sliders?
+  const isAGiven = mode === 'hip-ang';
+  const isBGiven = mode === 'catetos';
+  const isCGiven = mode === 'catetos' || mode === 'cat-ang';
+  const isAngBGiven = mode === 'hip-ang' || mode === 'cat-ang';
+  const isAngCGiven = false;
+
+  const sideClass = (given: boolean) =>
+    given
+      ? 'fill-stone-800 dark:fill-slate-200 font-semibold'
+      : showData
+      ? 'fill-emerald-700 dark:fill-emerald-400 font-bold'
+      : 'fill-amber-700 dark:fill-amber-300 font-bold';
+
   // Project right triangle cleanly into 480x300 SVG
-  // A (right angle) at bottom-left, B at bottom-right (base c), C at top-left (height b)
   const viewW = 480;
   const viewH = 300;
   const padX = 72;
@@ -80,12 +100,21 @@ export function RightTriangleLab() {
     y: midHyp.y - Math.cos(hypAngle) * 18,
   };
 
-  const liveTex =
+  const formulaUnknownTex =
     mode === 'catetos'
-      ? `a = \\sqrt{${fmtClean(b)}^2 + ${fmtClean(c)}^2} = ${fmtEs(a, 2)}, \\quad B = \\operatorname{arctg}\\!\\left(\\dfrac{${fmtClean(b)}}{${fmtClean(c)}}\\right) = ${fmtEs(B, 1)}^\\circ`
+      ? `a = \\sqrt{${fmtClean(b)}^2 + ${fmtClean(c)}^2}, \\quad \\operatorname{tg} B = \\dfrac{${fmtClean(b)}}{${fmtClean(c)}}, \\quad B + C = 90^\\circ`
       : mode === 'hip-ang'
-      ? `b = ${fmtClean(a)}\\operatorname{sen}${fmtClean(B)}^\\circ = ${fmtEs(b, 2)}, \\quad c = ${fmtClean(a)}\\cos${fmtClean(B)}^\\circ = ${fmtEs(c, 2)}`
-      : `b = ${fmtClean(c)}\\operatorname{tg}${fmtClean(B)}^\\circ = ${fmtEs(b, 2)}, \\quad a = \\dfrac{${fmtClean(c)}}{\\cos ${fmtClean(B)}^\\circ} = ${fmtEs(a, 2)}`;
+      ? `\\operatorname{sen} ${fmtClean(B)}^\\circ = \\dfrac{b}{${fmtClean(a)}}, \\quad \\cos ${fmtClean(B)}^\\circ = \\dfrac{c}{${fmtClean(a)}}, \\quad C = 90^\\circ - ${fmtClean(B)}^\\circ`
+      : `\\operatorname{tg} ${fmtClean(B)}^\\circ = \\dfrac{b}{${fmtClean(c)}}, \\quad \\cos ${fmtClean(B)}^\\circ = \\dfrac{${fmtClean(c)}}{a}, \\quad C = 90^\\circ - ${fmtClean(B)}^\\circ`;
+
+  const formulaSolvedTex =
+    mode === 'catetos'
+      ? `a = \\sqrt{${fmtClean(b)}^2 + ${fmtClean(c)}^2} = ${fmtEs(a, 2)}, \\quad B = \\operatorname{arctg}\\!\\left(\\dfrac{${fmtClean(b)}}{${fmtClean(c)}}\\right) = ${fmtEs(B, 1)}^\\circ, \\quad C = ${fmtEs(C, 1)}^\\circ`
+      : mode === 'hip-ang'
+      ? `b = ${fmtClean(a)}\\operatorname{sen}${fmtClean(B)}^\\circ = ${fmtEs(b, 2)}, \\quad c = ${fmtClean(a)}\\cos${fmtClean(B)}^\\circ = ${fmtEs(c, 2)}, \\quad C = ${fmtEs(C, 1)}^\\circ`
+      : `b = ${fmtClean(c)}\\operatorname{tg}${fmtClean(B)}^\\circ = ${fmtEs(b, 2)}, \\quad a = \\dfrac{${fmtClean(c)}}{\\cos ${fmtClean(B)}^\\circ} = ${fmtEs(a, 2)}, \\quad C = ${fmtEs(C, 1)}^\\circ`;
+
+  const liveTex = showData ? formulaSolvedTex : formulaUnknownTex;
 
   return (
     <div className="rounded-2xl border p-5 sm:p-8 lab-shell transition-colors duration-300">
@@ -93,6 +122,17 @@ export function RightTriangleLab() {
         {/* Visualización SVG + Cajitas resumen */}
         <div className="lg:col-span-7 space-y-4">
           <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-sm transition-colors duration-300">
+            <div className="flex items-center justify-between gap-2 mb-2 text-[11px] font-mono-math">
+              <span className="text-stone-500 dark:text-slate-400">
+                {showData ? 'Todos los elementos del triángulo' : 'Solo datos del deslizador e incógnitas'}
+              </span>
+              {showData && (
+                <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                  ● Datos hallados en verde
+                </span>
+              )}
+            </div>
+
             <svg
               viewBox={`0 0 ${viewW} ${viewH}`}
               className="w-full h-auto max-h-[300px] select-none"
@@ -130,13 +170,23 @@ export function RightTriangleLab() {
               <path
                 d={arcB.path}
                 fill="none"
-                className="stroke-amber-600 dark:stroke-amber-400"
+                className={
+                  isAngBGiven
+                    ? 'stroke-[#1c2b8c] dark:stroke-[#9cb0ff]'
+                    : showData
+                    ? 'stroke-emerald-600 dark:stroke-emerald-400'
+                    : 'stroke-amber-600 dark:stroke-amber-400'
+                }
                 strokeWidth="2"
               />
               <path
                 d={arcC.path}
                 fill="none"
-                className="stroke-emerald-600 dark:stroke-emerald-400"
+                className={
+                  showData
+                    ? 'stroke-emerald-600 dark:stroke-emerald-400'
+                    : 'stroke-amber-600/80 dark:stroke-amber-400/80'
+                }
                 strokeWidth="1.8"
                 strokeDasharray="3 2"
               />
@@ -195,30 +245,30 @@ export function RightTriangleLab() {
                 </g>
               ))}
 
-              {/* Side labels */}
+              {/* Side labels: slider values vs unknowns/solved */}
               <text
                 x={pA.x - 14}
                 y={(pA.y + pC.y) / 2 + 4}
                 textAnchor="end"
-                className="fill-stone-700 dark:fill-slate-300 font-mono-math text-[12px] font-medium"
+                className={`font-mono-math text-[12px] ${sideClass(isBGiven)}`}
               >
-                b = {fmtEs(b, 2)}
+                {isBGiven ? `b = ${fmtClean(b)}` : showData ? `b = ${fmtEs(b, 2)}` : 'b'}
               </text>
               <text
                 x={(pA.x + pB.x) / 2}
                 y={pA.y + 24}
                 textAnchor="middle"
-                className="fill-stone-700 dark:fill-slate-300 font-mono-math text-[12px] font-medium"
+                className={`font-mono-math text-[12px] ${sideClass(isCGiven)}`}
               >
-                c = {fmtEs(c, 2)}
+                {isCGiven ? `c = ${fmtClean(c)}` : showData ? `c = ${fmtEs(c, 2)}` : 'c'}
               </text>
               <text
                 x={hypLabel.x}
                 y={hypLabel.y}
                 textAnchor="middle"
-                className="fill-[#1c2b8c] dark:fill-[#9cb0ff] font-mono-math text-[12.5px] font-semibold"
+                className={`font-mono-math text-[12.5px] ${sideClass(isAGiven)}`}
               >
-                a = {fmtEs(a, 2)}
+                {isAGiven ? `a = ${fmtClean(a)}` : showData ? `a = ${fmtEs(a, 2)}` : 'a'}
               </text>
 
               {/* Angle value labels */}
@@ -226,17 +276,17 @@ export function RightTriangleLab() {
                 x={arcB.labelPos.x - 10}
                 y={arcB.labelPos.y + 3}
                 textAnchor="end"
-                className="fill-amber-700 dark:fill-amber-300 font-mono-math text-[11.5px] font-semibold"
+                className={`font-mono-math text-[11.5px] ${sideClass(isAngBGiven)}`}
               >
-                {fmtEs(B, 1)}°
+                {isAngBGiven ? `${fmtClean(B)}°` : showData ? `${fmtEs(B, 1)}°` : 'B'}
               </text>
               <text
                 x={arcC.labelPos.x + 12}
                 y={arcC.labelPos.y + 8}
                 textAnchor="start"
-                className="fill-emerald-700 dark:fill-emerald-300 font-mono-math text-[11.5px] font-semibold"
+                className={`font-mono-math text-[11.5px] ${sideClass(isAngCGiven)}`}
               >
-                {fmtEs(C, 1)}°
+                {showData ? `${fmtEs(C, 1)}°` : 'C'}
               </text>
             </svg>
 
@@ -245,39 +295,39 @@ export function RightTriangleLab() {
             </div>
           </div>
 
-          {/* 3 Cajitas resumen en tiempo real */}
+          {/* 3 Cajitas resumen */}
           <div className="grid grid-cols-3 gap-3">
             <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 px-3.5 py-3 shadow-sm">
               <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">
                 Razones de B
               </div>
-              <div className="mt-1 font-mono-math text-xs sm:text-sm font-semibold text-stone-900 dark:text-slate-100">
-                sen = {fmtEs(sinD(B), 3)}
+              <div className={`mt-1 font-mono-math text-xs sm:text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                {showData ? `sen = ${fmtEs(sinD(B), 3)}` : '—'}
               </div>
-              <div className="font-mono-math text-xs text-stone-600 dark:text-slate-400">
-                cos = {fmtEs(cosD(B), 3)}
+              <div className="font-mono-math text-xs text-stone-500 dark:text-slate-400">
+                {showData ? `cos = ${fmtEs(cosD(B), 3)}` : 'Pulsa «Ver datos»'}
               </div>
             </div>
             <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 px-3.5 py-3 shadow-sm">
               <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">
                 Tangente y ángulos
               </div>
-              <div className="mt-1 font-mono-math text-xs sm:text-sm font-semibold text-[#1c2b8c] dark:text-[#9cb0ff]">
-                tg B = {fmtEs(tanD(B), 3)}
+              <div className={`mt-1 font-mono-math text-xs sm:text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                {showData ? `tg B = ${fmtEs(tanD(B), 3)}` : '—'}
               </div>
-              <div className="font-mono-math text-xs text-stone-600 dark:text-slate-400">
-                C = {fmtEs(C, 1)}°
+              <div className="font-mono-math text-xs text-stone-500 dark:text-slate-400">
+                {showData ? `C = ${fmtEs(C, 1)}°` : 'C = ?'}
               </div>
             </div>
             <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 px-3.5 py-3 shadow-sm">
               <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">
                 Área · Perímetro
               </div>
-              <div className="mt-1 font-mono-math text-xs sm:text-sm font-semibold text-stone-900 dark:text-slate-100">
-                S = {fmtEs(area, 2)} u²
+              <div className={`mt-1 font-mono-math text-xs sm:text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                {showData ? `S = ${fmtEs(area, 2)} u²` : '—'}
               </div>
-              <div className="font-mono-math text-xs text-stone-600 dark:text-slate-400">
-                P = {fmtEs(a + b + c, 2)} u
+              <div className="font-mono-math text-xs text-stone-500 dark:text-slate-400">
+                {showData ? `P = ${fmtEs(a + b + c, 2)} u` : 'P = ?'}
               </div>
             </div>
           </div>
@@ -312,7 +362,7 @@ export function RightTriangleLab() {
               <button
                 key={opt.id}
                 type="button"
-                onClick={() => setMode(opt.id)}
+                onClick={() => handleModeChange(opt.id)}
                 className={`px-2 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                   mode === opt.id
                     ? 'bg-[#1c2b8c] text-white shadow-sm'
@@ -459,10 +509,31 @@ export function RightTriangleLab() {
             )}
           </div>
 
+          <button
+            type="button"
+            onClick={() => setShowData((s) => !s)}
+            className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+              showData
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/70 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/60'
+                : 'bg-[#1c2b8c] hover:bg-[#15216e] text-white shadow-sm'
+            }`}
+          >
+            {showData ? (
+              <>
+                <EyeOff className="w-4 h-4" />
+                Ocultar datos
+              </>
+            ) : (
+              <>
+                <Eye className="w-4 h-4" />
+                Ver datos
+              </>
+            )}
+          </button>
+
           <p className="text-xs leading-relaxed text-stone-600 dark:text-slate-400 pt-2 border-t border-stone-200/70 dark:border-slate-700/70">
-            Observa cómo al variar el ángulo <span className="font-mono-math font-semibold">B</span>,
-            el cateto opuesto <span className="font-mono-math font-semibold">b</span> crece con el seno
-            mientras <span className="font-mono-math font-semibold">C = 90° − B</span> se mantiene complementario.
+            Ajusta los deslizadores para plantear un triángulo y pulsa{' '}
+            <span className="font-semibold">Ver datos</span> para mostrar todos los elementos hallados en el dibujo y en las fórmulas.
           </p>
         </div>
       </div>

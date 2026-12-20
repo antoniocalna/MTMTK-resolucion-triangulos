@@ -7,7 +7,7 @@ type ScenarioId = 'faros' | 'lago' | 'torre-inclinada';
 
 export function ProblemsLab() {
   const [scenario, setScenario] = useState<ScenarioId>('faros');
-  const [showSolution, setShowSolution] = useState(false);
+  const [showData, setShowData] = useState(false);
 
   // Scenario 1: Triangulación de barco desde dos faros (Teorema del seno)
   const [faroDist, setFaroDist] = useState(10); // km
@@ -34,12 +34,12 @@ export function ProblemsLab() {
     setTorreDist(40);
     setTorreElev(42);
     setTorreLean(8);
-    setShowSolution(false);
+    setShowData(false);
   };
 
   const handleScenarioChange = (next: ScenarioId) => {
     setScenario(next);
-    setShowSolution(false);
+    setShowData(false);
   };
 
   const viewW = 480;
@@ -62,6 +62,10 @@ export function ProblemsLab() {
   const torreSight = (torreDist * sinD(baseAngle)) / sinD(topAngle);
   const torreVerticalH = torreLen * cosD(torreLean);
 
+  const solvedOrUnknownClass = showData
+    ? 'fill-emerald-700 dark:fill-emerald-400 font-bold'
+    : 'fill-amber-700 dark:fill-amber-300 font-bold';
+
   const renderFarosSvg = () => {
     const pA = { x: 80, y: 230 };
     const pB = { x: 400, y: 230 };
@@ -79,8 +83,8 @@ export function ProblemsLab() {
         <rect x="0" y="230" width={viewW} height="60" rx="0" className="fill-stone-100 dark:fill-slate-800/70" />
         <line x1="0" y1="230" x2={viewW} y2="230" className="stroke-stone-300 dark:stroke-slate-700" strokeWidth="2" />
 
-        {/* Perpendicular distance to coast (only revealed in solution) */}
-        {showSolution && (
+        {/* Perpendicular distance to coast */}
+        {showData && (
           <>
             <line
               x1={pShip.x}
@@ -132,13 +136,9 @@ export function ProblemsLab() {
             x="0"
             y="-15"
             textAnchor="middle"
-            className={
-              showSolution
-                ? 'fill-emerald-700 dark:fill-emerald-400 font-mono-math text-[11px] font-bold'
-                : 'fill-stone-800 dark:fill-slate-200 text-[11px] font-semibold'
-            }
+            className={`font-mono-math text-[11px] ${solvedOrUnknownClass}`}
           >
-            {showSolution ? `Barco (${faroAngC}°)` : 'Barco'}
+            {showData ? `Barco (${faroAngC}°)` : 'Barco (C)'}
           </text>
         </g>
 
@@ -147,29 +147,23 @@ export function ProblemsLab() {
           {faroDist} km
         </text>
 
-        {/* Computed side distances (hidden until solution) */}
+        {/* Unknown/solved side distances */}
         <text
           x={(pA.x + pShip.x) / 2 - 14}
           y={(pA.y + pShip.y) / 2}
           textAnchor="end"
-          className={
-            showSolution
-              ? 'fill-emerald-700 dark:fill-emerald-400 font-mono-math text-[11.5px] font-bold'
-              : 'fill-amber-700 dark:fill-amber-300 font-mono-math text-[12px] font-bold'
-          }
+          className={`font-mono-math text-[11.5px] ${solvedOrUnknownClass}`}
         >
-          {showSolution ? `${fmtEs(distBarcoA, 2)} km` : '?'}
+          {showData ? `d_A = ${fmtEs(distBarcoA, 2)} km` : 'd_A'}
         </text>
-        {showSolution && (
-          <text
-            x={(pB.x + pShip.x) / 2 + 14}
-            y={(pB.y + pShip.y) / 2}
-            textAnchor="start"
-            className="fill-emerald-700 dark:fill-emerald-400 font-mono-math text-[11.5px] font-bold"
-          >
-            {fmtEs(distBarcoB, 2)} km
-          </text>
-        )}
+        <text
+          x={(pB.x + pShip.x) / 2 + 14}
+          y={(pB.y + pShip.y) / 2}
+          textAnchor="start"
+          className={`font-mono-math text-[11.5px] ${solvedOrUnknownClass}`}
+        >
+          {showData ? `d_B = ${fmtEs(distBarcoB, 2)} km` : 'd_B'}
+        </text>
       </svg>
     );
   };
@@ -217,17 +211,13 @@ export function ProblemsLab() {
           </g>
         ))}
 
-        {/* Computed angles at A and B (only revealed in solution) */}
-        {showSolution && (
-          <>
-            <text x={pA.x + 14} y={pA.y + 18} textAnchor="start" className="fill-emerald-700 dark:fill-emerald-400 font-mono-math text-[10.5px] font-semibold">
-              {fmtEs(lagoAngA, 1)}°
-            </text>
-            <text x={pB.x - 14} y={pB.y + 18} textAnchor="end" className="fill-emerald-700 dark:fill-emerald-400 font-mono-math text-[10.5px] font-semibold">
-              {fmtEs(lagoAngB, 1)}°
-            </text>
-          </>
-        )}
+        {/* Angles at A and B */}
+        <text x={pA.x + 14} y={pA.y + 18} textAnchor="start" className={`font-mono-math text-[10.5px] ${solvedOrUnknownClass}`}>
+          {showData ? `${fmtEs(lagoAngA, 1)}°` : 'A'}
+        </text>
+        <text x={pB.x - 14} y={pB.y + 18} textAnchor="end" className={`font-mono-math text-[10.5px] ${solvedOrUnknownClass}`}>
+          {showData ? `${fmtEs(lagoAngB, 1)}°` : 'B'}
+        </text>
 
         {/* Given sides */}
         <text x={(pO.x + pA.x) / 2 - 14} y={(pO.y + pA.y) / 2 + 8} textAnchor="end" className="fill-stone-800 dark:fill-slate-200 font-mono-math text-[11.5px] font-semibold">
@@ -242,13 +232,9 @@ export function ProblemsLab() {
           x={(pA.x + pB.x) / 2}
           y={(pA.y + pB.y) / 2 - 10}
           textAnchor="middle"
-          className={
-            showSolution
-              ? 'fill-emerald-700 dark:fill-emerald-400 font-mono-math text-[13px] font-bold'
-              : 'fill-amber-700 dark:fill-amber-300 font-mono-math text-[13px] font-bold'
-          }
+          className={`font-mono-math text-[13px] ${solvedOrUnknownClass}`}
         >
-          {showSolution ? `AB = ${fmtEs(lagoAB, 2)} m` : 'AB = ?'}
+          {showData ? `AB = ${fmtEs(lagoAB, 2)} m` : 'AB'}
         </text>
       </svg>
     );
@@ -296,47 +282,46 @@ export function ProblemsLab() {
           Inclinación {torreLean}°
         </text>
 
-        {/* Target length L */}
+        {/* Unknowns / solved */}
         <text
           x={pTop.x + 14}
           y={(pBase.y + pTop.y) / 2}
           textAnchor="start"
-          className={
-            showSolution
-              ? 'fill-emerald-700 dark:fill-emerald-400 font-mono-math text-[12.5px] font-bold'
-              : 'fill-amber-700 dark:fill-amber-300 font-mono-math text-[12.5px] font-bold'
-          }
+          className={`font-mono-math text-[12.5px] ${solvedOrUnknownClass}`}
         >
-          {showSolution ? `L = ${fmtEs(torreLen, 2)} m` : 'L = ?'}
+          {showData ? `L = ${fmtEs(torreLen, 2)} m` : 'L'}
         </text>
-
-        {/* Computed values revealed only with Ver solución */}
-        {showSolution && (
-          <>
-            <text x={pBase.x} y={groundY + 20} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-400 font-mono-math text-[11.5px] font-bold">
-              {baseAngle}°
-            </text>
-            <text x={pTop.x - 10} y={pTop.y + 24} textAnchor="end" className="fill-emerald-700 dark:fill-emerald-400 font-mono-math text-[11px] font-bold">
-              {topAngle}°
-            </text>
-            <text x={(pObs.x + pTop.x) / 2 - 12} y={(pObs.y + pTop.y) / 2 - 6} textAnchor="end" className="fill-emerald-700 dark:fill-emerald-400 font-mono-math text-[10.5px] font-semibold">
-              {fmtEs(torreSight, 2)} m
-            </text>
-            <text x={pBase.x - 8} y={(pBase.y + pTop.y) / 2 + 12} textAnchor="end" className="fill-emerald-700 dark:fill-emerald-400 font-mono-math text-[10.5px] font-semibold">
-              h = {fmtEs(torreVerticalH, 2)} m
-            </text>
-          </>
-        )}
+        <text x={pBase.x} y={groundY + 20} textAnchor="middle" className={`font-mono-math text-[11.5px] ${solvedOrUnknownClass}`}>
+          {showData ? `B = ${baseAngle}°` : 'B'}
+        </text>
+        <text x={pTop.x - 10} y={pTop.y + 24} textAnchor="end" className={`font-mono-math text-[11px] ${solvedOrUnknownClass}`}>
+          {showData ? `C = ${topAngle}°` : 'C'}
+        </text>
+        <text x={(pObs.x + pTop.x) / 2 - 12} y={(pObs.y + pTop.y) / 2 - 6} textAnchor="end" className={`font-mono-math text-[10.5px] ${solvedOrUnknownClass}`}>
+          {showData ? `${fmtEs(torreSight, 2)} m` : 'v'}
+        </text>
+        <text x={pBase.x - 8} y={(pBase.y + pTop.y) / 2 + 12} textAnchor="end" className={`font-mono-math text-[10.5px] ${solvedOrUnknownClass}`}>
+          {showData ? `h = ${fmtEs(torreVerticalH, 2)} m` : 'h'}
+        </text>
       </svg>
     );
   };
 
-  const liveTex =
+  const formulaUnknownTex =
     scenario === 'faros'
-      ? `d_A = \\dfrac{${faroDist} \\cdot \\operatorname{sen} ${faroAngB}^\\circ}{\\operatorname{sen} ${faroAngC}^\\circ} = ${fmtEs(distBarcoA, 2)}\\text{ km}`
+      ? `\\dfrac{${faroDist}}{\\operatorname{sen} C} = \\dfrac{d_A}{\\operatorname{sen} ${faroAngB}^\\circ} = \\dfrac{d_B}{\\operatorname{sen} ${faroAngA}^\\circ}, \\quad C = 180^\\circ - ${faroAngA}^\\circ - ${faroAngB}^\\circ`
+      : scenario === 'lago'
+      ? `AB^2 = ${lagoB}^2 + ${lagoC}^2 - 2\\cdot${lagoB}\\cdot${lagoC}\\cos ${lagoAng}^\\circ`
+      : `B = 90^\\circ + ${torreLean}^\\circ, \\quad \\dfrac{L}{\\operatorname{sen} ${torreElev}^\\circ} = \\dfrac{${torreDist}}{\\operatorname{sen} C}`;
+
+  const formulaSolvedTex =
+    scenario === 'faros'
+      ? `C = ${faroAngC}^\\circ, \\quad d_A = \\dfrac{${faroDist} \\cdot \\operatorname{sen} ${faroAngB}^\\circ}{\\operatorname{sen} ${faroAngC}^\\circ} = ${fmtEs(distBarcoA, 2)}\\text{ km}, \\quad d_B = ${fmtEs(distBarcoB, 2)}\\text{ km}`
       : scenario === 'lago'
       ? `AB = \\sqrt{${lagoB}^2 + ${lagoC}^2 - 2\\cdot${lagoB}\\cdot${lagoC}\\cos ${lagoAng}^\\circ} = ${fmtEs(lagoAB, 2)}\\text{ m}`
-      : `L = \\dfrac{${torreDist} \\cdot \\operatorname{sen} ${torreElev}^\\circ}{\\operatorname{sen} ${topAngle}^\\circ} = ${fmtEs(torreLen, 2)}\\text{ m}`;
+      : `B = ${baseAngle}^\\circ, \\; C = ${topAngle}^\\circ \\implies L = \\dfrac{${torreDist} \\cdot \\operatorname{sen} ${torreElev}^\\circ}{\\operatorname{sen} ${topAngle}^\\circ} = ${fmtEs(torreLen, 2)}\\text{ m}`;
+
+  const liveTex = showData ? formulaSolvedTex : formulaUnknownTex;
 
   return (
     <div className="rounded-2xl border p-5 sm:p-8 lab-shell transition-colors duration-300">
@@ -345,9 +330,9 @@ export function ProblemsLab() {
           <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-sm transition-colors duration-300">
             <div className="flex items-center justify-between gap-2 mb-2 text-[11px] font-mono-math">
               <span className="text-stone-500 dark:text-slate-400">
-                {showSolution ? 'Datos conocidos y hallados' : 'Solo datos conocidos'}
+                {showData ? 'Todos los elementos calculados' : 'Solo datos del deslizador e incógnitas'}
               </span>
-              {showSolution && (
+              {showData && (
                 <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
                   ● Datos hallados en verde
                 </span>
@@ -357,13 +342,7 @@ export function ProblemsLab() {
             {scenario === 'lago' && renderLagoSvg()}
             {scenario === 'torre-inclinada' && renderTorreSvg()}
             <div className="mt-3 pt-3 border-t border-stone-100 dark:border-slate-800 text-center text-sm text-stone-700 dark:text-slate-200">
-              {showSolution ? (
-                <MathTex tex={liveTex} display />
-              ) : (
-                <p className="py-1.5 text-xs sm:text-sm text-stone-500 dark:text-slate-400">
-                  Pulsa <span className="font-semibold text-stone-700 dark:text-slate-200">Ver solución</span> para mostrar la fórmula y el resto de datos hallados en el dibujo.
-                </p>
-              )}
+              <MathTex tex={liveTex} display />
             </div>
           </div>
 
@@ -372,20 +351,20 @@ export function ProblemsLab() {
               <>
                 <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 px-3.5 py-3 shadow-sm">
                   <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">Faro A → Barco</div>
-                  <div className={`mt-1 font-mono-math text-sm font-semibold ${showSolution ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
-                    {showSolution ? `${fmtEs(distBarcoA, 2)} km` : '—'}
+                  <div className={`mt-1 font-mono-math text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                    {showData ? `${fmtEs(distBarcoA, 2)} km` : '—'}
                   </div>
                 </div>
                 <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 px-3.5 py-3 shadow-sm">
                   <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">Faro B → Barco</div>
-                  <div className={`mt-1 font-mono-math text-sm font-semibold ${showSolution ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
-                    {showSolution ? `${fmtEs(distBarcoB, 2)} km` : '—'}
+                  <div className={`mt-1 font-mono-math text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                    {showData ? `${fmtEs(distBarcoB, 2)} km` : '—'}
                   </div>
                 </div>
                 <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 px-3.5 py-3 shadow-sm">
                   <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">Distancia a costa</div>
-                  <div className={`mt-1 font-mono-math text-sm font-semibold ${showSolution ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
-                    {showSolution ? `${fmtEs(distCosta, 2)} km` : '—'}
+                  <div className={`mt-1 font-mono-math text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                    {showData ? `${fmtEs(distCosta, 2)} km` : '—'}
                   </div>
                 </div>
               </>
@@ -394,20 +373,20 @@ export function ProblemsLab() {
               <>
                 <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 px-3.5 py-3 shadow-sm">
                   <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">Distancia AB</div>
-                  <div className={`mt-1 font-mono-math text-sm font-semibold ${showSolution ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
-                    {showSolution ? `${fmtEs(lagoAB, 2)} m` : '—'}
+                  <div className={`mt-1 font-mono-math text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                    {showData ? `${fmtEs(lagoAB, 2)} m` : '—'}
                   </div>
                 </div>
                 <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 px-3.5 py-3 shadow-sm">
-                  <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">Herramienta</div>
-                  <div className={`mt-1 text-xs sm:text-sm font-semibold ${showSolution ? 'text-stone-900 dark:text-slate-100' : 'text-stone-400 dark:text-slate-600'}`}>
-                    {showSolution ? 'T. del coseno' : '—'}
+                  <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">Ángulos A · B</div>
+                  <div className={`mt-1 font-mono-math text-xs sm:text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                    {showData ? `${fmtEs(lagoAngA, 1)}° · ${fmtEs(lagoAngB, 1)}°` : '—'}
                   </div>
                 </div>
                 <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 px-3.5 py-3 shadow-sm">
                   <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">Área triangular</div>
-                  <div className={`mt-1 font-mono-math text-xs sm:text-sm font-semibold ${showSolution ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
-                    {showSolution ? `${fmtEs(lagoArea, 0)} m²` : '—'}
+                  <div className={`mt-1 font-mono-math text-xs sm:text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                    {showData ? `${fmtEs(lagoArea, 0)} m²` : '—'}
                   </div>
                 </div>
               </>
@@ -416,20 +395,20 @@ export function ProblemsLab() {
               <>
                 <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 px-3.5 py-3 shadow-sm">
                   <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">Longitud real L</div>
-                  <div className={`mt-1 font-mono-math text-sm font-semibold ${showSolution ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
-                    {showSolution ? `${fmtEs(torreLen, 2)} m` : '—'}
+                  <div className={`mt-1 font-mono-math text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                    {showData ? `${fmtEs(torreLen, 2)} m` : '—'}
                   </div>
                 </div>
                 <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 px-3.5 py-3 shadow-sm">
                   <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">Altura vertical</div>
-                  <div className={`mt-1 font-mono-math text-sm font-semibold ${showSolution ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
-                    {showSolution ? `${fmtEs(torreVerticalH, 2)} m` : '—'}
+                  <div className={`mt-1 font-mono-math text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                    {showData ? `${fmtEs(torreVerticalH, 2)} m` : '—'}
                   </div>
                 </div>
                 <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 px-3.5 py-3 shadow-sm">
                   <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">Ángulo cúspide</div>
-                  <div className={`mt-1 font-mono-math text-sm font-semibold ${showSolution ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
-                    {showSolution ? `${topAngle}°` : '—'}
+                  <div className={`mt-1 font-mono-math text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                    {showData ? `${topAngle}°` : '—'}
                   </div>
                 </div>
               </>
@@ -579,28 +558,28 @@ export function ProblemsLab() {
 
           <button
             type="button"
-            onClick={() => setShowSolution((s) => !s)}
+            onClick={() => setShowData((s) => !s)}
             className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
-              showSolution
+              showData
                 ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/70 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/60'
                 : 'bg-[#1c2b8c] hover:bg-[#15216e] text-white shadow-sm'
             }`}
           >
-            {showSolution ? (
+            {showData ? (
               <>
                 <EyeOff className="w-4 h-4" />
-                Ocultar solución
+                Ocultar datos
               </>
             ) : (
               <>
                 <Eye className="w-4 h-4" />
-                Ver solución
+                Ver datos
               </>
             )}
           </button>
 
           <p className="text-xs leading-relaxed text-stone-600 dark:text-slate-400 pt-2 border-t border-stone-200/70 dark:border-slate-700/70">
-            Ajusta los datos conocidos del problema y pulsa <span className="font-semibold">Ver solución</span> para comprobar las magnitudes halladas directamente sobre el dibujo.
+            Ajusta los datos conocidos del problema y pulsa <span className="font-semibold">Ver datos</span> para mostrar todos los elementos hallados en el dibujo y en las fórmulas.
           </p>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { Eye, EyeOff, RotateCcw } from 'lucide-react';
 import {
   cosD,
   describeAngleArc,
@@ -17,6 +17,7 @@ type SineMode = 'aal' | 'lla';
 
 export function SineLawLab() {
   const [mode, setMode] = useState<SineMode>('aal');
+  const [showData, setShowData] = useState(false);
   const [showCircle, setShowCircle] = useState(true);
 
   // AAL state
@@ -40,6 +41,12 @@ export function SineLawLab() {
     setLlaB(12);
     setLlaSideA(8.5);
     setSelectedSolIdx(0);
+    setShowData(false);
+  };
+
+  const handleModeChange = (next: SineMode) => {
+    setMode(next);
+    setShowData(false);
   };
 
   // Clamp A + B < 170 in AAL mode
@@ -65,9 +72,15 @@ export function SineLawLab() {
   const activeIdx = Math.min(selectedSolIdx, Math.max(0, llaRes.solutions.length - 1));
   const activeSol = mode === 'aal' ? aalSol : llaRes.solutions[activeIdx] ?? null;
 
+  const valClass = (given: boolean) =>
+    given
+      ? 'fill-stone-800 dark:fill-slate-200 font-semibold'
+      : showData
+      ? 'fill-emerald-700 dark:fill-emerald-400 font-bold'
+      : 'fill-amber-700 dark:fill-amber-300 font-bold';
+
   // For LLA geometric construction (showing compass arc from C of radius a)
   const renderLlaNoSolutionOrAmbiguous = () => {
-    // Fixed scale drawing for LLA so user sees the compass circle of radius a swinging from C!
     const maxReach = Math.max(llaB * cosD(llaA) + llaSideA, llaB + 2, 16);
     const maxHeight = Math.max(llaB * sinD(llaA), llaSideA, 6);
     const padX = 56;
@@ -136,9 +149,9 @@ export function SineLawLab() {
         <text
           x={pC.x + 6}
           y={(pC.y + pFoot.y) / 2}
-          className="fill-stone-500 dark:fill-slate-400 font-mono-math text-[11px]"
+          className={`font-mono-math text-[11px] ${valClass(false)}`}
         >
-          h = {fmtEs(llaRes.height, 2)}
+          {showData ? `h = ${fmtEs(llaRes.height, 2)}` : 'h'}
         </text>
 
         {/* Compass circle centered at C with radius a */}
@@ -156,7 +169,7 @@ export function SineLawLab() {
           strokeDasharray="5 4"
         />
 
-        {/* Draw alternate solution ghost if 2 solutions */}
+        {/* Draw solutions */}
         {solPts.map(({ sol, pB }, idx) => {
           const isSelected = idx === activeIdx;
           return (
@@ -209,19 +222,52 @@ export function SineLawLab() {
                 x={pB.x}
                 y={pB.y + 18}
                 textAnchor="middle"
-                className={
+                className={`font-mono-math text-[11.5px] ${
                   isSelected
-                    ? 'fill-[#1c2b8c] dark:fill-[#9cb0ff] text-[12px] font-bold'
-                    : 'fill-amber-700 dark:fill-amber-300 text-[11px] font-semibold'
-                }
+                    ? showData
+                      ? 'fill-emerald-700 dark:fill-emerald-400 font-bold'
+                      : 'fill-amber-700 dark:fill-amber-300 font-bold'
+                    : showData
+                    ? 'fill-emerald-700/80 dark:fill-emerald-400/80 font-semibold'
+                    : 'fill-amber-700/80 dark:fill-amber-300/80 font-semibold'
+                }`}
               >
-                {solPts.length > 1 ? `B${idx + 1} (${fmtEs(sol.B, 1)}°)` : `B (${fmtEs(sol.B, 1)}°)`}
+                {solPts.length > 1
+                  ? showData
+                    ? `B${idx + 1} (${fmtEs(sol.B, 1)}°)`
+                    : `B${idx + 1}`
+                  : showData
+                  ? `B (${fmtEs(sol.B, 1)}°)`
+                  : 'B'}
               </text>
+
+              {isSelected && (
+                <>
+                  {/* Side a (given by slider) */}
+                  <text
+                    x={(pC.x + pB.x) / 2 + (pB.x >= pC.x ? 12 : -12)}
+                    y={(pC.y + pB.y) / 2 - 4}
+                    textAnchor={pB.x >= pC.x ? 'start' : 'end'}
+                    className="fill-stone-800 dark:fill-slate-200 font-mono-math text-[12px] font-semibold"
+                  >
+                    a = {fmtClean(llaSideA)}
+                  </text>
+                  {/* Base c (computed) */}
+                  <text
+                    x={(pA.x + pB.x) / 2}
+                    y={originY + 34}
+                    textAnchor="middle"
+                    className={`font-mono-math text-[11.5px] ${valClass(false)}`}
+                  >
+                    {showData ? `c = ${fmtEs(sol.c, 2)}` : 'c'}
+                  </text>
+                </>
+              )}
             </g>
           );
         })}
 
-        {/* Side b (A-C) */}
+        {/* Side b (A-C, given by slider) */}
         <line
           x1={pA.x}
           y1={pA.y}
@@ -250,7 +296,7 @@ export function SineLawLab() {
         <text
           x={pA.x + 28}
           y={pA.y - 8}
-          className="fill-amber-700 dark:fill-amber-300 font-mono-math text-[11.5px] font-semibold"
+          className="fill-stone-800 dark:fill-slate-200 font-mono-math text-[11.5px] font-semibold"
         >
           {llaA}°
         </text>
@@ -266,17 +312,21 @@ export function SineLawLab() {
           x={pC.x}
           y={pC.y - 12}
           textAnchor="middle"
-          className="fill-stone-900 dark:fill-slate-100 text-[13px] font-semibold"
+          className={
+            showData && activeSol
+              ? 'fill-emerald-700 dark:fill-emerald-400 font-mono-math text-[12px] font-bold'
+              : 'fill-stone-900 dark:fill-slate-100 text-[13px] font-semibold'
+          }
         >
-          C
+          {showData && activeSol ? `C (${fmtEs(activeSol.C, 1)}°)` : 'C'}
         </text>
 
-        {/* Side b label */}
+        {/* Side b label (given) */}
         <text
           x={(pA.x + pC.x) / 2 - 14}
           y={(pA.y + pC.y) / 2 - 8}
           textAnchor="end"
-          className="fill-stone-700 dark:fill-slate-300 font-mono-math text-[12px] font-medium"
+          className="fill-stone-800 dark:fill-slate-200 font-mono-math text-[12px] font-semibold"
         >
           b = {fmtClean(llaB)}
         </text>
@@ -287,9 +337,11 @@ export function SineLawLab() {
             x={viewW / 2}
             y={30}
             textAnchor="middle"
-            className="fill-rose-600 dark:fill-rose-400 text-[12.5px] font-semibold"
+            className="fill-rose-600 dark:fill-rose-400 text-[12px] font-semibold"
           >
-            Sin solución: a ({fmtClean(llaSideA)}) &lt; h ({fmtEs(llaRes.height, 2)}), el arco no corta la base
+            {showData
+              ? `Sin solución: a (${fmtClean(llaSideA)}) < h (${fmtEs(llaRes.height, 2)}), el arco no corta la base`
+              : `a = ${fmtClean(llaSideA)} no alcanza la base (a < h)`}
           </text>
         )}
       </svg>
@@ -364,9 +416,14 @@ export function SineLawLab() {
         />
 
         {/* Angle arcs */}
-        <path d={arcA.path} fill="none" className="stroke-amber-600 dark:stroke-amber-400" strokeWidth="2" />
-        <path d={arcB.path} fill="none" className="stroke-emerald-600 dark:stroke-emerald-400" strokeWidth="2" />
-        <path d={arcC.path} fill="none" className="stroke-[#1c2b8c] dark:stroke-[#9cb0ff]" strokeWidth="1.75" />
+        <path d={arcA.path} fill="none" className="stroke-[#1c2b8c] dark:stroke-[#9cb0ff]" strokeWidth="2" />
+        <path d={arcB.path} fill="none" className="stroke-[#1c2b8c] dark:stroke-[#9cb0ff]" strokeWidth="2" />
+        <path
+          d={arcC.path}
+          fill="none"
+          className={showData ? 'stroke-emerald-600 dark:stroke-emerald-400' : 'stroke-amber-600 dark:stroke-amber-400'}
+          strokeWidth="1.75"
+        />
 
         {/* Edges */}
         <line x1={pB.x} y1={pB.y} x2={pC.x} y2={pC.y} className="stroke-[#1c2b8c] dark:stroke-[#7c94ff]" strokeWidth="2.8" />
@@ -398,26 +455,26 @@ export function SineLawLab() {
           </g>
         ))}
 
-        {/* Side labels */}
-        <text x={lblA.x} y={lblA.y} textAnchor="middle" className="fill-[#1c2b8c] dark:fill-[#9cb0ff] font-mono-math text-[12px] font-semibold">
-          a = {fmtEs(aalSol.a, 2)}
+        {/* Side labels: a given, b & c unknown until Ver datos */}
+        <text x={lblA.x} y={lblA.y} textAnchor="middle" className={`font-mono-math text-[12px] ${valClass(true)}`}>
+          a = {fmtClean(aalSol.a)}
         </text>
-        <text x={lblB.x} y={lblB.y} textAnchor="middle" className="fill-stone-700 dark:fill-slate-300 font-mono-math text-[12px] font-medium">
-          b = {fmtEs(aalSol.b, 2)}
+        <text x={lblB.x} y={lblB.y} textAnchor="middle" className={`font-mono-math text-[12px] ${valClass(false)}`}>
+          {showData ? `b = ${fmtEs(aalSol.b, 2)}` : 'b'}
         </text>
-        <text x={lblC.x} y={lblC.y} textAnchor="middle" className="fill-stone-700 dark:fill-slate-300 font-mono-math text-[12px] font-medium">
-          c = {fmtEs(aalSol.c, 2)}
+        <text x={lblC.x} y={lblC.y} textAnchor="middle" className={`font-mono-math text-[12px] ${valClass(false)}`}>
+          {showData ? `c = ${fmtEs(aalSol.c, 2)}` : 'c'}
         </text>
 
-        {/* Angle values */}
-        <text x={arcA.labelPos.x} y={arcA.labelPos.y + 3} textAnchor="middle" className="fill-amber-700 dark:fill-amber-300 font-mono-math text-[11px] font-semibold">
+        {/* Angle values: A & B given, C unknown until Ver datos */}
+        <text x={arcA.labelPos.x} y={arcA.labelPos.y + 3} textAnchor="middle" className={`font-mono-math text-[11px] ${valClass(true)}`}>
           {aalSol.A}°
         </text>
-        <text x={arcB.labelPos.x} y={arcB.labelPos.y + 3} textAnchor="middle" className="fill-emerald-700 dark:fill-emerald-300 font-mono-math text-[11px] font-semibold">
+        <text x={arcB.labelPos.x} y={arcB.labelPos.y + 3} textAnchor="middle" className={`font-mono-math text-[11px] ${valClass(true)}`}>
           {aalSol.B}°
         </text>
-        <text x={arcC.labelPos.x} y={arcC.labelPos.y + 4} textAnchor="middle" className="fill-[#1c2b8c] dark:fill-[#9cb0ff] font-mono-math text-[11px] font-semibold">
-          {fmtClean(aalSol.C, 1)}°
+        <text x={arcC.labelPos.x} y={arcC.labelPos.y + 4} textAnchor="middle" className={`font-mono-math text-[11px] ${valClass(false)}`}>
+          {showData ? `${fmtClean(aalSol.C, 1)}°` : 'C'}
         </text>
       </svg>
     );
@@ -425,14 +482,21 @@ export function SineLawLab() {
 
   const ratioStr = activeSol ? fmtEs(activeSol.a / sinD(activeSol.A), 2) : '—';
 
-  const liveTex =
+  const formulaUnknownTex =
+    mode === 'aal' && aalSol
+      ? `\\dfrac{${fmtClean(aalSol.a)}}{\\operatorname{sen} ${aalSol.A}^\\circ} = \\dfrac{b}{\\operatorname{sen} ${aalSol.B}^\\circ} = \\dfrac{c}{\\operatorname{sen} C} = 2R`
+      : `\\dfrac{${fmtClean(llaSideA)}}{\\operatorname{sen} ${llaA}^\\circ} = \\dfrac{${fmtClean(llaB)}}{\\operatorname{sen} B} = \\dfrac{c}{\\operatorname{sen} C}`;
+
+  const formulaSolvedTex =
     mode === 'aal' && aalSol
       ? `\\dfrac{${fmtClean(aalSol.a)}}{\\operatorname{sen} ${aalSol.A}^\\circ} = \\dfrac{${fmtEs(aalSol.b, 2)}}{\\operatorname{sen} ${aalSol.B}^\\circ} = \\dfrac{${fmtEs(aalSol.c, 2)}}{\\operatorname{sen} ${fmtClean(aalSol.C, 1)}^\\circ} = ${ratioStr} = 2R`
       : llaRes.solutions.length === 0
       ? `\\operatorname{sen} B = \\dfrac{${fmtClean(llaB)} \\cdot \\operatorname{sen} ${llaA}^\\circ}{${fmtClean(llaSideA)}} = ${fmtEs(llaRes.sinB, 3)} > 1 \\implies \\text{Sin solución}`
       : activeSol
-      ? `\\operatorname{sen} B = \\dfrac{${fmtClean(llaB)} \\cdot \\operatorname{sen} ${llaA}^\\circ}{${fmtClean(llaSideA)}} = ${fmtEs(llaRes.sinB, 3)} \\implies B = ${fmtEs(activeSol.B, 1)}^\\circ`
+      ? `\\operatorname{sen} B = \\dfrac{${fmtClean(llaB)} \\cdot \\operatorname{sen} ${llaA}^\\circ}{${fmtClean(llaSideA)}} = ${fmtEs(llaRes.sinB, 3)} \\implies B = ${fmtEs(activeSol.B, 1)}^\\circ, \\; c = ${fmtEs(activeSol.c, 2)}`
       : '';
+
+  const liveTex = showData ? formulaSolvedTex : formulaUnknownTex;
 
   return (
     <div className="rounded-2xl border p-5 sm:p-8 lab-shell transition-colors duration-300">
@@ -440,6 +504,16 @@ export function SineLawLab() {
         {/* Visualización izquierda */}
         <div className="lg:col-span-7 space-y-4">
           <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 p-4 sm:p-6 shadow-sm transition-colors duration-300">
+            <div className="flex items-center justify-between gap-2 mb-2 text-[11px] font-mono-math">
+              <span className="text-stone-500 dark:text-slate-400">
+                {showData ? 'Todos los elementos del triángulo' : 'Solo datos del deslizador e incógnitas'}
+              </span>
+              {showData && (
+                <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                  ● Datos hallados en verde
+                </span>
+              )}
+            </div>
             {mode === 'aal' ? renderAalSvg() : renderLlaNoSolutionOrAmbiguous()}
             <div className="mt-3 pt-3 border-t border-stone-100 dark:border-slate-800 text-center text-sm text-stone-700 dark:text-slate-200">
               <MathTex tex={liveTex} display />
@@ -451,26 +525,32 @@ export function SineLawLab() {
               <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">
                 {mode === 'aal' ? 'Ángulo C' : 'Soluciones LLA'}
               </div>
-              <div className="mt-1 font-mono-math text-sm font-semibold text-[#1c2b8c] dark:text-[#9cb0ff]">
-                {mode === 'aal' && aalSol
-                  ? `${fmtEs(aalSol.C, 1)}°`
-                  : `${llaRes.solutions.length} ${llaRes.solutions.length === 1 ? 'triángulo' : 'triángulos'}`}
+              <div className={`mt-1 font-mono-math text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                {showData
+                  ? mode === 'aal' && aalSol
+                    ? `${fmtEs(aalSol.C, 1)}°`
+                    : `${llaRes.solutions.length} ${llaRes.solutions.length === 1 ? 'triángulo' : 'triángulos'}`
+                  : '—'}
               </div>
             </div>
             <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 px-3.5 py-3 shadow-sm">
               <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">
-                Lados calculados
+                {mode === 'aal' ? 'Lados b · c' : 'Lado c'}
               </div>
-              <div className="mt-1 font-mono-math text-xs sm:text-sm font-semibold text-stone-900 dark:text-slate-100">
-                {activeSol ? `c = ${fmtEs(activeSol.c, 2)} u` : '—'}
+              <div className={`mt-1 font-mono-math text-xs sm:text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                {showData && activeSol
+                  ? mode === 'aal'
+                    ? `${fmtEs(activeSol.b, 2)} · ${fmtEs(activeSol.c, 2)}`
+                    : `c = ${fmtEs(activeSol.c, 2)} u`
+                  : '—'}
               </div>
             </div>
             <div className="rounded-xl bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800 px-3.5 py-3 shadow-sm">
               <div className="text-[11px] font-medium text-stone-500 dark:text-slate-400">
                 Radio circunscrito R
               </div>
-              <div className="mt-1 font-mono-math text-xs sm:text-sm font-semibold text-stone-900 dark:text-slate-100">
-                {activeSol ? `R = ${fmtEs(activeSol.circumradius, 2)} u` : '—'}
+              <div className={`mt-1 font-mono-math text-xs sm:text-sm font-semibold ${showData ? 'text-emerald-700 dark:text-emerald-400' : 'text-stone-400 dark:text-slate-600'}`}>
+                {showData && activeSol ? `R = ${fmtEs(activeSol.circumradius, 2)} u` : '—'}
               </div>
             </div>
           </div>
@@ -495,7 +575,7 @@ export function SineLawLab() {
           <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-stone-200/60 dark:bg-slate-800/80">
             <button
               type="button"
-              onClick={() => setMode('aal')}
+              onClick={() => handleModeChange('aal')}
               className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 mode === 'aal'
                   ? 'bg-[#1c2b8c] text-white shadow-sm'
@@ -506,7 +586,7 @@ export function SineLawLab() {
             </button>
             <button
               type="button"
-              onClick={() => setMode('lla')}
+              onClick={() => handleModeChange('lla')}
               className={`px-3 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
                 mode === 'lla'
                   ? 'bg-[#1c2b8c] text-white shadow-sm'
@@ -652,18 +732,41 @@ export function SineLawLab() {
                           : 'bg-white dark:bg-slate-900 text-stone-700 dark:text-slate-300 border-stone-200 dark:border-slate-700'
                       }`}
                     >
-                      Solución {idx + 1}: B = {fmtEs(s.B, 1)}°
+                      {showData
+                        ? `Solución ${idx + 1}: B = ${fmtEs(s.B, 1)}°`
+                        : `Solución ${idx + 1} (${idx === 0 ? 'aguda' : 'obtusa'})`}
                     </button>
                   ))}
                 </div>
               )}
-
-              <p className="text-xs leading-relaxed text-stone-600 dark:text-slate-400">
-                Cuando <span className="font-mono-math font-semibold">h &lt; a &lt; b</span>, la
-                circunferencia centrada en <span className="font-mono-math font-semibold">C</span> corta la base en dos puntos: uno agudo y otro obtuso.
-              </p>
             </div>
           )}
+
+          <button
+            type="button"
+            onClick={() => setShowData((s) => !s)}
+            className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+              showData
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/70 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/60'
+                : 'bg-[#1c2b8c] hover:bg-[#15216e] text-white shadow-sm'
+            }`}
+          >
+            {showData ? (
+              <>
+                <EyeOff className="w-4 h-4" />
+                Ocultar datos
+              </>
+            ) : (
+              <>
+                <Eye className="w-4 h-4" />
+                Ver datos
+              </>
+            )}
+          </button>
+
+          <p className="text-xs leading-relaxed text-stone-600 dark:text-slate-400 pt-2 border-t border-stone-200/70 dark:border-slate-700/70">
+            Ajusta los datos conocidos y pulsa <span className="font-semibold">Ver datos</span> para mostrar los lados y ángulos hallados en el dibujo y en la proporción.
+          </p>
         </div>
       </div>
     </div>
