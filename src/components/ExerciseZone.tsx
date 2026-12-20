@@ -3,24 +3,19 @@ import {
   ArrowRight,
   CheckCircle2,
   Eye,
+  EyeOff,
   HelpCircle,
   RefreshCw,
   XCircle,
 } from 'lucide-react';
 import {
   Difficulty,
-  ExerciseDiagramSpec,
   SectionId,
   getExercisesForSection,
 } from '../data/sectionsData';
-import {
-  edgeLabelPos,
-  fmtEs,
-  layoutTriangleSVG,
-  parseUserNumber,
-  tanD,
-} from '../math/triangleMath';
+import { fmtEs, parseUserNumber } from '../math/triangleMath';
 import { MathTex } from './MathTex';
+import { TriangleDiagram } from './TriangleDiagram';
 
 interface ExerciseZoneProps {
   sectionId: SectionId;
@@ -31,221 +26,6 @@ const DIFFICULTIES: { id: Difficulty; label: string }[] = [
   { id: 'intermedio', label: 'Intermedio' },
   { id: 'avanzado', label: 'Avanzado' },
 ];
-
-function ExerciseDiagram({ spec }: { spec: ExerciseDiagramSpec }) {
-  const w = 300;
-  const h = 190;
-
-  if (spec.kind === 'right') {
-    const pA = { x: 64, y: 150 };
-    const pB = { x: 244, y: 150 };
-    const pC = { x: 64, y: 38 };
-    return (
-      <svg
-        viewBox={`0 0 ${w} ${h}`}
-        className="w-full h-auto max-h-[190px] select-none"
-        role="img"
-        aria-label="Esquema del triángulo rectángulo del ejercicio"
-      >
-        <polygon
-          points={`${pA.x},${pA.y} ${pB.x},${pB.y} ${pC.x},${pC.y}`}
-          className="fill-[#1c2b8c]/[0.07] dark:fill-[#7c94ff]/[0.14]"
-        />
-        <path
-          d={`M ${pA.x} ${pA.y - 12} L ${pA.x + 12} ${pA.y - 12} L ${pA.x + 12} ${pA.y}`}
-          fill="none"
-          className="stroke-[#1c2b8c] dark:stroke-[#9cb0ff]"
-          strokeWidth="1.5"
-        />
-        <line
-          x1={pA.x}
-          y1={pA.y}
-          x2={pB.x}
-          y2={pB.y}
-          className={spec.unknownKey === 'c' ? 'stroke-amber-600 dark:stroke-amber-400' : 'stroke-stone-700 dark:stroke-slate-300'}
-          strokeWidth={spec.unknownKey === 'c' ? 2.6 : 2}
-        />
-        <line
-          x1={pA.x}
-          y1={pA.y}
-          x2={pC.x}
-          y2={pC.y}
-          className={spec.unknownKey === 'b' ? 'stroke-amber-600 dark:stroke-amber-400' : 'stroke-stone-700 dark:stroke-slate-300'}
-          strokeWidth={spec.unknownKey === 'b' ? 2.6 : 2}
-        />
-        <line
-          x1={pB.x}
-          y1={pB.y}
-          x2={pC.x}
-          y2={pC.y}
-          className={spec.unknownKey === 'a' ? 'stroke-amber-600 dark:stroke-amber-400' : 'stroke-[#1c2b8c] dark:stroke-[#7c94ff]'}
-          strokeWidth={spec.unknownKey === 'a' ? 2.8 : 2.2}
-        />
-
-        <text x={pA.x - 10} y={pA.y + 12} textAnchor="middle" className="fill-stone-800 dark:fill-slate-200 text-[11px] font-bold">A</text>
-        <text x={pB.x + 10} y={pB.y + 12} textAnchor="middle" className="fill-stone-800 dark:fill-slate-200 text-[11px] font-bold">B</text>
-        <text x={pC.x - 10} y={pC.y - 6} textAnchor="middle" className="fill-stone-800 dark:fill-slate-200 text-[11px] font-bold">C</text>
-
-        <text x={pA.x - 10} y={(pA.y + pC.y) / 2 + 4} textAnchor="end" className="fill-stone-800 dark:fill-slate-200 font-mono-math text-[11px] font-semibold">
-          {spec.bLabel}
-        </text>
-        <text x={(pA.x + pB.x) / 2} y={pA.y + 18} textAnchor="middle" className="fill-stone-800 dark:fill-slate-200 font-mono-math text-[11px] font-semibold">
-          {spec.cLabel}
-        </text>
-        <text x={(pB.x + pC.x) / 2 + 12} y={(pB.y + pC.y) / 2 - 8} textAnchor="start" className="fill-[#1c2b8c] dark:fill-[#9cb0ff] font-mono-math text-[11px] font-semibold">
-          {spec.aLabel}
-        </text>
-
-        {spec.angleBLabel && (
-          <text x={pB.x - 24} y={pB.y - 8} textAnchor="end" className="fill-amber-700 dark:fill-amber-300 font-mono-math text-[10.5px] font-semibold">
-            {spec.angleBLabel}
-          </text>
-        )}
-        {spec.angleCLabel && (
-          <text x={pC.x + 14} y={pC.y + 24} textAnchor="start" className="fill-emerald-700 dark:fill-emerald-300 font-mono-math text-[10.5px] font-semibold">
-            {spec.angleCLabel}
-          </text>
-        )}
-      </svg>
-    );
-  }
-
-  if (spec.kind === 'oblique') {
-    const { pA, pB, pC } = layoutTriangleSVG(spec.a, spec.b, spec.c, spec.A, w, h, 46, 30, 34);
-    const lblA = edgeLabelPos(pB, pC, pA, 15);
-    const lblB = edgeLabelPos(pA, pC, pB, 15);
-    const lblC = edgeLabelPos(pA, pB, pC, 16);
-    return (
-      <svg
-        viewBox={`0 0 ${w} ${h}`}
-        className="w-full h-auto max-h-[190px] select-none"
-        role="img"
-        aria-label="Esquema del triángulo del ejercicio"
-      >
-        <polygon
-          points={`${pA.x},${pA.y} ${pB.x},${pB.y} ${pC.x},${pC.y}`}
-          className="fill-[#1c2b8c]/[0.07] dark:fill-[#7c94ff]/[0.14]"
-        />
-        <line
-          x1={pB.x}
-          y1={pB.y}
-          x2={pC.x}
-          y2={pC.y}
-          className={spec.highlightSide === 'a' ? 'stroke-amber-600 dark:stroke-amber-400' : 'stroke-[#1c2b8c] dark:stroke-[#7c94ff]'}
-          strokeWidth={spec.highlightSide === 'a' ? 2.6 : 2}
-        />
-        <line
-          x1={pA.x}
-          y1={pA.y}
-          x2={pC.x}
-          y2={pC.y}
-          className={spec.highlightSide === 'b' ? 'stroke-amber-600 dark:stroke-amber-400' : 'stroke-stone-700 dark:stroke-slate-300'}
-          strokeWidth={spec.highlightSide === 'b' ? 2.6 : 2}
-        />
-        <line
-          x1={pA.x}
-          y1={pA.y}
-          x2={pB.x}
-          y2={pB.y}
-          className={spec.highlightSide === 'c' ? 'stroke-amber-600 dark:stroke-amber-400' : 'stroke-stone-700 dark:stroke-slate-300'}
-          strokeWidth={spec.highlightSide === 'c' ? 2.6 : 2}
-        />
-
-        <circle cx={pA.x} cy={pA.y} r="3.5" className="fill-[#1c2b8c] dark:fill-[#9cb0ff]" />
-        <circle cx={pB.x} cy={pB.y} r="3.5" className="fill-[#1c2b8c] dark:fill-[#9cb0ff]" />
-        <circle cx={pC.x} cy={pC.y} r="3.5" className="fill-[#1c2b8c] dark:fill-[#9cb0ff]" />
-
-        <text x={pA.x - 10} y={pA.y + 12} textAnchor="middle" className="fill-stone-800 dark:fill-slate-200 text-[10.5px] font-bold">A</text>
-        <text x={pB.x + 10} y={pB.y + 12} textAnchor="middle" className="fill-stone-800 dark:fill-slate-200 text-[10.5px] font-bold">B</text>
-        <text x={pC.x} y={pC.y - 9} textAnchor="middle" className="fill-stone-800 dark:fill-slate-200 text-[10.5px] font-bold">C</text>
-
-        <text x={lblA.x} y={lblA.y} textAnchor="middle" className="fill-stone-800 dark:fill-slate-200 font-mono-math text-[10.5px] font-semibold">{spec.aLabel}</text>
-        <text x={lblB.x} y={lblB.y} textAnchor="middle" className="fill-stone-800 dark:fill-slate-200 font-mono-math text-[10.5px] font-semibold">{spec.bLabel}</text>
-        <text x={lblC.x} y={lblC.y} textAnchor="middle" className="fill-stone-800 dark:fill-slate-200 font-mono-math text-[10.5px] font-semibold">{spec.cLabel}</text>
-
-        {spec.ALabel && (
-          <text x={pA.x + 18} y={pA.y - 6} className="fill-amber-700 dark:fill-amber-300 font-mono-math text-[10px] font-semibold">
-            {spec.ALabel}
-          </text>
-        )}
-        {spec.BLabel && (
-          <text x={pB.x - 18} y={pB.y - 6} textAnchor="end" className="fill-emerald-700 dark:fill-emerald-300 font-mono-math text-[10px] font-semibold">
-            {spec.BLabel}
-          </text>
-        )}
-        {spec.CLabel && (
-          <text x={pC.x} y={pC.y + 18} textAnchor="middle" className="fill-[#1c2b8c] dark:fill-[#9cb0ff] font-mono-math text-[10px] font-semibold">
-            {spec.CLabel}
-          </text>
-        )}
-      </svg>
-    );
-  }
-
-  // Double tangent mini diagram
-  const gY = 148;
-  const tA = tanD(spec.alphaDeg);
-  const tB = tanD(spec.betaDeg);
-  const topY = 34;
-  let pA: { x: number; y: number };
-  let pB: { x: number; y: number };
-  let pBase: { x: number; y: number };
-
-  if (spec.mode === 'same') {
-    pA = { x: 36, y: gY };
-    pBase = { x: 252, y: gY };
-    const ratio = tA / Math.max(tB, tA + 0.1);
-    pB = { x: pBase.x - (pBase.x - pA.x) * ratio, y: gY };
-  } else {
-    pA = { x: 36, y: gY };
-    pB = { x: 264, y: gY };
-    const frac = (1 / tA) / (1 / tA + 1 / tB);
-    pBase = { x: pA.x + (pB.x - pA.x) * frac, y: gY };
-  }
-  const pTop = { x: pBase.x, y: topY };
-
-  return (
-    <svg
-      viewBox={`0 0 ${w} ${h}`}
-      className="w-full h-auto max-h-[190px] select-none"
-      role="img"
-      aria-label="Esquema del método de la doble tangente"
-    >
-      <line x1="16" y1={gY} x2={w - 16} y2={gY} className="stroke-stone-400 dark:stroke-slate-600" strokeWidth="1.6" />
-      <polygon points={`${pA.x},${pA.y} ${pBase.x},${pBase.y} ${pTop.x},${pTop.y}`} className="fill-[#1c2b8c]/[0.07] dark:fill-[#7c94ff]/[0.14]" />
-      <line x1={pBase.x} y1={pBase.y} x2={pTop.x} y2={pTop.y} className="stroke-[#1c2b8c] dark:stroke-[#9cb0ff]" strokeWidth="3.5" strokeLinecap="round" />
-      <line x1={pA.x} y1={pA.y} x2={pTop.x} y2={pTop.y} className="stroke-[#1c2b8c] dark:stroke-[#7c94ff]" strokeWidth="1.9" />
-      <line x1={pB.x} y1={pB.y} x2={pTop.x} y2={pTop.y} className="stroke-amber-600 dark:stroke-amber-400" strokeWidth="1.9" />
-
-      <circle cx={pA.x} cy={pA.y} r="3.5" className="fill-[#1c2b8c] dark:fill-[#9cb0ff]" />
-      <circle cx={pB.x} cy={pB.y} r="3.5" className="fill-amber-600 dark:fill-amber-400" />
-
-      <text x={pA.x + 14} y={gY - 6} className="fill-[#1c2b8c] dark:fill-[#9cb0ff] font-mono-math text-[10px] font-semibold">
-        {spec.alphaLabel}
-      </text>
-      <text
-        x={spec.mode === 'same' ? pB.x + 14 : pB.x - 14}
-        y={gY - 6}
-        textAnchor={spec.mode === 'same' ? 'start' : 'end'}
-        className="fill-amber-700 dark:fill-amber-300 font-mono-math text-[10px] font-semibold"
-      >
-        {spec.betaLabel}
-      </text>
-
-      <text x={(pA.x + pB.x) / 2} y={gY + 20} textAnchor="middle" className="fill-stone-800 dark:fill-slate-200 font-mono-math text-[10.5px] font-semibold">
-        d = {spec.dLabel}
-      </text>
-      <text x={pBase.x + 8} y={(pTop.y + gY) / 2 + 4} textAnchor="start" className="fill-[#1c2b8c] dark:fill-[#9cb0ff] font-mono-math text-[10.5px] font-bold">
-        {spec.hLabel}
-      </text>
-      {spec.xLabel && spec.mode === 'same' && (
-        <text x={(pB.x + pBase.x) / 2} y={gY + 13} textAnchor="middle" className="fill-stone-500 dark:fill-slate-400 font-mono-math text-[9.5px]">
-          {spec.xLabel}
-        </text>
-      )}
-    </svg>
-  );
-}
 
 export function ExerciseZone({ sectionId }: ExerciseZoneProps) {
   const [difficulty, setDifficulty] = useState<Difficulty>('basico');
@@ -328,6 +108,7 @@ export function ExerciseZone({ sectionId }: ExerciseZoneProps) {
     const isOk = Math.abs(parsed - current.answer) <= current.tolerance;
     if (isOk) {
       setStatus('correct');
+      setShowSolution(true);
       setSolvedIds((prev) => {
         const next = new Set(prev);
         next.add(current.id);
@@ -379,7 +160,7 @@ export function ExerciseZone({ sectionId }: ExerciseZoneProps) {
         </div>
       </div>
 
-      {/* Selector de ejercicio + progreso en texto limpio (sin píldoras) */}
+      {/* Selector de ejercicio + progreso */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           {exercises.map((ex, idx) => {
@@ -437,7 +218,7 @@ export function ExerciseZone({ sectionId }: ExerciseZoneProps) {
           </div>
 
           <form onSubmit={handleCheck} className="space-y-3">
-            <div className="flex flex-col sm:flex-row sm:items-end gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-end gap-2.5">
               <label className="flex-1 block space-y-1.5">
                 <span className="text-xs font-semibold text-stone-600 dark:text-slate-400">
                   {current.questionLabel} (redondea a 2 decimales, admite coma o punto)
@@ -460,12 +241,35 @@ export function ExerciseZone({ sectionId }: ExerciseZoneProps) {
                 </div>
               </label>
 
-              <button
-                type="submit"
-                className="px-5 py-2.5 rounded-xl bg-[#1c2b8c] hover:bg-[#15216e] text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
-              >
-                Comprobar
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="submit"
+                  className="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-[#1c2b8c] hover:bg-[#15216e] text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Comprobar
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowSolution((s) => !s)}
+                  className={`flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                    showSolution
+                      ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700/70 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100/70 dark:hover:bg-emerald-950/60'
+                      : 'bg-transparent border-stone-300 dark:border-slate-700 text-stone-700 dark:text-slate-200 hover:border-[#1c2b8c] hover:text-[#1c2b8c] dark:hover:border-[#9cb0ff] dark:hover:text-[#9cb0ff]'
+                  }`}
+                >
+                  {showSolution ? (
+                    <>
+                      <EyeOff className="w-4 h-4" />
+                      Ocultar solución
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="w-4 h-4" />
+                      Ver solución
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-4 pt-1">
@@ -477,17 +281,6 @@ export function ExerciseZone({ sectionId }: ExerciseZoneProps) {
                 <HelpCircle className="w-3.5 h-3.5" />
                 {showHint ? 'Ocultar pista' : 'Ver pista'}
               </button>
-
-              {status !== 'idle' && (
-                <button
-                  type="button"
-                  onClick={() => setShowSolution((s) => !s)}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600 dark:text-slate-400 hover:text-[#1c2b8c] dark:hover:text-[#9cb0ff] transition-colors cursor-pointer"
-                >
-                  <Eye className="w-3.5 h-3.5" />
-                  {showSolution ? 'Ocultar resolución' : 'Ver resolución paso a paso'}
-                </button>
-              )}
 
               <button
                 type="button"
@@ -526,7 +319,7 @@ export function ExerciseZone({ sectionId }: ExerciseZoneProps) {
                   <span className="font-mono-math font-semibold">
                     {fmtEs(current.answer, 2)} {current.unit}
                   </span>
-                  . Puedes pasar al siguiente ejercicio o aumentar la dificultad.
+                  . Puedes ver el resto de datos hallados en el dibujo o pasar al siguiente ejercicio.
                 </p>
               </div>
             </div>
@@ -542,7 +335,7 @@ export function ExerciseZone({ sectionId }: ExerciseZoneProps) {
                   <span className="font-mono-math font-semibold">
                     {fmtEs(current.answer, 2)} {current.unit}
                   </span>
-                  . Revisa la resolución paso a paso a continuación y prueba con otros datos.
+                  . Revisa los datos hallados en el dibujo y la resolución paso a paso.
                 </p>
               </div>
             </div>
@@ -551,19 +344,31 @@ export function ExerciseZone({ sectionId }: ExerciseZoneProps) {
 
         {/* Diagrama de apoyo del ejercicio */}
         <div className="lg:col-span-5 rounded-xl bg-[#faf7f2] dark:bg-slate-950/70 border border-stone-200/80 dark:border-slate-800 p-4">
-          <div className="text-[11px] font-mono-math text-stone-500 dark:text-slate-400 mb-1">
-            Croquis de referencia
+          <div className="flex items-center justify-between gap-2 text-[11px] font-mono-math mb-1.5">
+            <span className="text-stone-500 dark:text-slate-400">
+              {showSolution ? 'Datos conocidos y hallados' : 'Solo datos conocidos'}
+            </span>
+            {showSolution && (
+              <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                ● Hallados
+              </span>
+            )}
           </div>
-          <ExerciseDiagram spec={current.diagram} />
+          <TriangleDiagram spec={current.diagram} showSolution={showSolution} />
         </div>
       </div>
 
-      {/* Resolución paso a paso (se muestra automáticamente si falla, o a petición si acierta) */}
+      {/* Resolución paso a paso */}
       {showSolution && (
         <div className="pt-5 border-t border-stone-200/80 dark:border-slate-800 space-y-3">
-          <h4 className="font-display text-lg font-semibold text-stone-900 dark:text-slate-100">
-            Resolución paso a paso
-          </h4>
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h4 className="font-display text-lg font-semibold text-stone-900 dark:text-slate-100">
+              Resolución paso a paso
+            </h4>
+            <span className="font-mono-math text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+              Solución: {fmtEs(current.answer, 2)} {current.unit}
+            </span>
+          </div>
           <ol className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {current.steps.map((step, idx) => (
               <li

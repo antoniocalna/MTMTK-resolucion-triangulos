@@ -30,6 +30,7 @@ export interface SectionTheory {
   whenToUse: string;
   exampleTitle: string;
   examplePrompt: string;
+  exampleDiagram: ExerciseDiagramSpec;
   exampleSteps: WorkedStep[];
   exampleConclusion: string;
 }
@@ -37,38 +38,56 @@ export interface SectionTheory {
 export type ExerciseDiagramSpec =
   | {
       kind: 'right';
-      bLabel: string;
-      cLabel: string;
-      aLabel: string;
-      angleBLabel?: string;
-      angleCLabel?: string;
-      unknownKey: 'a' | 'b' | 'c' | 'B' | 'C';
+      unit: string;
+      a: number;
+      b: number;
+      c: number;
+      B: number;
+      C: number;
+      aGiven?: string;
+      bGiven?: string;
+      cGiven?: string;
+      angleBGiven?: string;
+      angleCGiven?: string;
+      unknownKey?: 'a' | 'b' | 'c' | 'B' | 'C';
+      extraSolved?: string;
     }
   | {
       kind: 'oblique';
+      unit: string;
       a: number;
       b: number;
       c: number;
       A: number;
-      aLabel: string;
-      bLabel: string;
-      cLabel: string;
-      ALabel?: string;
-      BLabel?: string;
-      CLabel?: string;
+      aGiven?: string;
+      bGiven?: string;
+      cGiven?: string;
+      AGiven?: string;
+      BGiven?: string;
+      CGiven?: string;
       highlightSide?: 'a' | 'b' | 'c';
       highlightAngle?: 'A' | 'B' | 'C';
+      onlyExtraSolved?: boolean;
+      extraSolved?: string;
     }
   | {
       kind: 'double-tangent';
       mode: 'same' | 'opposite';
+      unit: string;
       alphaDeg: number;
       betaDeg: number;
-      dLabel: string;
-      hLabel: string;
-      xLabel?: string;
-      alphaLabel: string;
-      betaLabel: string;
+      d: number;
+      h: number;
+      x?: number;
+      x1?: number;
+      x2?: number;
+      dGiven?: string;
+      hGiven?: string;
+      xGiven?: string;
+      alphaGiven: string;
+      betaGiven: string;
+      unknownKey?: 'h' | 'd' | 'x' | 'x1';
+      extraSolved?: string;
     };
 
 export interface ExerciseItem {
@@ -99,7 +118,7 @@ export const SECTIONS: SectionMeta[] = [
   {
     id: 'rectangulos',
     number: '01',
-    shortTitle: 'Rectángulos',
+    shortTitle: 'Triángulo rectángulo',
     title: 'Triángulos rectángulos',
     subtitle: 'Razones trigonométricas y teorema de Pitágoras',
     theory: {
@@ -120,6 +139,17 @@ export const SECTIONS: SectionMeta[] = [
       exampleTitle: 'Ejemplo resuelto: hipotenusa y un ángulo agudo',
       examplePrompt:
         'En un triángulo rectángulo en A, la hipotenusa mide a = 14 cm y el ángulo B = 35°. Calcula los catetos b, c y el ángulo C.',
+      exampleDiagram: {
+        kind: 'right',
+        unit: 'cm',
+        a: 14,
+        b: 14 * sinD(35),
+        c: 14 * cosD(35),
+        B: 35,
+        C: 55,
+        aGiven: '14 cm',
+        angleBGiven: '35°',
+      },
       exampleSteps: [
         {
           label: 'Paso 1 · Ángulo agudo restante',
@@ -164,6 +194,18 @@ export const SECTIONS: SectionMeta[] = [
       exampleTitle: 'Ejemplo resuelto: dos ángulos y un lado (AAL)',
       examplePrompt:
         'Un triángulo tiene lado a = 12 m, ángulo A = 48° y ángulo B = 67°. Calcula la longitud del lado b.',
+      exampleDiagram: {
+        kind: 'oblique',
+        unit: 'm',
+        a: 12,
+        b: (12 * sinD(67)) / sinD(48),
+        c: (12 * sinD(65)) / sinD(48),
+        A: 48,
+        aGiven: '12 m',
+        AGiven: '48°',
+        BGiven: '67°',
+        highlightSide: 'b',
+      },
       exampleSteps: [
         {
           label: 'Paso 1 · Plantear la proporción',
@@ -208,6 +250,18 @@ export const SECTIONS: SectionMeta[] = [
       exampleTitle: 'Ejemplo resuelto: dos lados y ángulo comprendido (LAL)',
       examplePrompt:
         'Dados los lados b = 9 cm, c = 13 cm y el ángulo comprendido A = 52°, determina el lado a.',
+      exampleDiagram: {
+        kind: 'oblique',
+        unit: 'cm',
+        a: Math.sqrt(9 ** 2 + 13 ** 2 - 2 * 9 * 13 * cosD(52)),
+        b: 9,
+        c: 13,
+        A: 52,
+        bGiven: '9 cm',
+        cGiven: '13 cm',
+        AGiven: '52°',
+        highlightSide: 'a',
+      },
       exampleSteps: [
         {
           label: 'Paso 1 · Sustituir en la fórmula del coseno',
@@ -252,6 +306,20 @@ export const SECTIONS: SectionMeta[] = [
       exampleTitle: 'Ejemplo resuelto: torre con base inaccesible',
       examplePrompt:
         'Desde un punto se ve lo alto de una torre bajo un ángulo de 32°. Al acercarse d = 40 m en línea recta hacia la torre, el ángulo pasa a ser de 50°. Halla la altura h de la torre.',
+      exampleDiagram: {
+        kind: 'double-tangent',
+        mode: 'same',
+        unit: 'm',
+        alphaDeg: 32,
+        betaDeg: 50,
+        d: 40,
+        h: (40 * tanD(32) * tanD(50)) / (tanD(50) - tanD(32)),
+        x: (40 * tanD(32)) / (tanD(50) - tanD(32)),
+        dGiven: '40 m',
+        alphaGiven: '32°',
+        betaGiven: '50°',
+        unknownKey: 'h',
+      },
       exampleSteps: [
         {
           label: 'Paso 1 · Plantear el sistema de dos tangentes',
@@ -296,6 +364,18 @@ export const SECTIONS: SectionMeta[] = [
       exampleTitle: 'Ejemplo resuelto: distancia entre dos boyas desde un faro',
       examplePrompt:
         'Desde un observatorio costero P se avistan dos boyas A y B situadas a 420 m y 580 m respectivamente. El ángulo que forman las visuales hacia ambas boyas es de 64°. ¿Qué distancia separa a las dos boyas?',
+      exampleDiagram: {
+        kind: 'oblique',
+        unit: 'm',
+        a: Math.sqrt(420 ** 2 + 580 ** 2 - 2 * 420 * 580 * cosD(64)),
+        b: 420,
+        c: 580,
+        A: 64,
+        bGiven: '420 m',
+        cGiven: '580 m',
+        AGiven: '64°',
+        highlightSide: 'a',
+      },
       exampleSteps: [
         {
           label: 'Paso 1 · Identificar el modelo geométrico',
@@ -395,10 +475,14 @@ function buildRightExercises(difficulty: Difficulty, v: number): ExerciseItem[] 
         hint: 'El seno de un ángulo agudo relaciona el cateto opuesto con la hipotenusa.',
         diagram: {
           kind: 'right',
-          aLabel: `${p1.a} cm`,
-          bLabel: 'b = ?',
-          cLabel: 'c',
-          angleBLabel: `${p1.B}°`,
+          unit: 'cm',
+          a: p1.a,
+          b: b1,
+          c: p1.a * cosD(p1.B),
+          B: p1.B,
+          C: 90 - p1.B,
+          aGiven: `${p1.a} cm`,
+          angleBGiven: `${p1.B}°`,
           unknownKey: 'b',
         },
         steps: [
@@ -426,10 +510,14 @@ function buildRightExercises(difficulty: Difficulty, v: number): ExerciseItem[] 
         hint: 'La tangente relaciona el cateto opuesto b con el cateto contiguo c.',
         diagram: {
           kind: 'right',
-          aLabel: 'a',
-          bLabel: 'b = ?',
-          cLabel: `${p2.c} m`,
-          angleBLabel: `${p2.B}°`,
+          unit: 'm',
+          a: p2.c / cosD(p2.B),
+          b: b2,
+          c: p2.c,
+          B: p2.B,
+          C: 90 - p2.B,
+          cGiven: `${p2.c} m`,
+          angleBGiven: `${p2.B}°`,
           unknownKey: 'b',
         },
         steps: [
@@ -457,9 +545,14 @@ function buildRightExercises(difficulty: Difficulty, v: number): ExerciseItem[] 
         hint: 'Aplica el teorema de Pitágoras: el cuadrado de la hipotenusa es la suma de los cuadrados de los catetos.',
         diagram: {
           kind: 'right',
-          aLabel: 'a = ?',
-          bLabel: `${p3.b} cm`,
-          cLabel: `${p3.c} cm`,
+          unit: 'cm',
+          a: a3,
+          b: p3.b,
+          c: p3.c,
+          B: atanD(p3.b / p3.c),
+          C: 90 - atanD(p3.b / p3.c),
+          bGiven: `${p3.b} cm`,
+          cGiven: `${p3.c} cm`,
           unknownKey: 'a',
         },
         steps: [
@@ -525,10 +618,14 @@ function buildRightExercises(difficulty: Difficulty, v: number): ExerciseItem[] 
         hint: 'Calcula tg B = b / c y luego aplica la función inversa arctg.',
         diagram: {
           kind: 'right',
-          aLabel: 'a',
-          bLabel: `${p1.b} cm`,
-          cLabel: `${p1.c} cm`,
-          angleBLabel: 'B = ?',
+          unit: 'cm',
+          a: Math.hypot(p1.b, p1.c),
+          b: p1.b,
+          c: p1.c,
+          B: B1,
+          C: 90 - B1,
+          bGiven: `${p1.b} cm`,
+          cGiven: `${p1.c} cm`,
           unknownKey: 'B',
         },
         steps: [
@@ -556,10 +653,14 @@ function buildRightExercises(difficulty: Difficulty, v: number): ExerciseItem[] 
         hint: 'Escribe sen B = b / a y recuerda que al despejar el denominador pasa dividiendo el seno.',
         diagram: {
           kind: 'right',
-          aLabel: 'a = ?',
-          bLabel: `${p2.b} m`,
-          cLabel: 'c',
-          angleBLabel: `${p2.B}°`,
+          unit: 'm',
+          a: a2,
+          b: p2.b,
+          c: p2.b / tanD(p2.B),
+          B: p2.B,
+          C: 90 - p2.B,
+          bGiven: `${p2.b} m`,
+          angleBGiven: `${p2.B}°`,
           unknownKey: 'a',
         },
         steps: [
@@ -587,10 +688,14 @@ function buildRightExercises(difficulty: Difficulty, v: number): ExerciseItem[] 
         hint: 'El cateto c es el opuesto al ángulo C, así que sen C = c / a.',
         diagram: {
           kind: 'right',
-          aLabel: `${p3.a} cm`,
-          bLabel: 'b',
-          cLabel: `${p3.c} cm`,
-          angleCLabel: 'C = ?',
+          unit: 'cm',
+          a: p3.a,
+          b: Math.sqrt(p3.a ** 2 - p3.c ** 2),
+          c: p3.c,
+          B: 90 - C3,
+          C: C3,
+          aGiven: `${p3.a} cm`,
+          cGiven: `${p3.c} cm`,
           unknownKey: 'C',
         },
         steps: [
@@ -659,11 +764,15 @@ function buildRightExercises(difficulty: Difficulty, v: number): ExerciseItem[] 
       hint: 'Halla primero ambos catetos (b = a·sen B y c = a·cos B) y luego calcula S = (b·c)/2.',
       diagram: {
         kind: 'right',
-        aLabel: `${p1.a} cm`,
-        bLabel: 'b',
-        cLabel: 'c',
-        angleBLabel: `${p1.B}°`,
-        unknownKey: 'b',
+        unit: 'cm',
+        a: p1.a,
+        b: b1,
+        c: c1,
+        B: p1.B,
+        C: 90 - p1.B,
+        aGiven: `${p1.a} cm`,
+        angleBGiven: `${p1.B}°`,
+        extraSolved: `Área S = ${fmtEs(area1, 2)} cm²`,
       },
       steps: [
         {
@@ -690,11 +799,15 @@ function buildRightExercises(difficulty: Difficulty, v: number): ExerciseItem[] 
       hint: 'Como b es contiguo a C, puedes usar cos C = b / a para hallar a y tg C = c / b para hallar c.',
       diagram: {
         kind: 'right',
-        aLabel: 'a',
-        bLabel: `${p2.b} m`,
-        cLabel: 'c',
-        angleCLabel: `${p2.C}°`,
-        unknownKey: 'a',
+        unit: 'm',
+        a: a2,
+        b: p2.b,
+        c: c2,
+        B: B2,
+        C: p2.C,
+        bGiven: `${p2.b} m`,
+        angleCGiven: `${p2.C}°`,
+        extraSolved: `Perímetro P = ${fmtEs(perim2, 2)} m`,
       },
       steps: [
         {
@@ -721,10 +834,15 @@ function buildRightExercises(difficulty: Difficulty, v: number): ExerciseItem[] 
       hint: 'El área puede calcularse como (b·c)/2 o como (a·h)/2; igualando ambas expresiones obtienes h = (b·c)/a.',
       diagram: {
         kind: 'right',
-        aLabel: 'a',
-        bLabel: `${p3.b} cm`,
-        cLabel: `${p3.c} cm`,
-        unknownKey: 'a',
+        unit: 'cm',
+        a: a3,
+        b: p3.b,
+        c: p3.c,
+        B: atanD(p3.b / p3.c),
+        C: 90 - atanD(p3.b / p3.c),
+        bGiven: `${p3.b} cm`,
+        cGiven: `${p3.c} cm`,
+        extraSolved: `Altura h = ${fmtEs(h3, 2)} cm`,
       },
       steps: [
         {
@@ -793,15 +911,14 @@ function buildSineExercises(difficulty: Difficulty, v: number): ExerciseItem[] {
         hint: 'Plantea a / sen A = b / sen B y despeja b.',
         diagram: {
           kind: 'oblique',
+          unit: 'cm',
           a: p1.a,
           b: b1,
           c: c1,
           A: p1.A,
-          aLabel: `${p1.a} cm`,
-          bLabel: 'b = ?',
-          cLabel: 'c',
-          ALabel: `${p1.A}°`,
-          BLabel: `${p1.B}°`,
+          aGiven: `${p1.a} cm`,
+          AGiven: `${p1.A}°`,
+          BGiven: `${p1.B}°`,
           highlightSide: 'b',
         },
         steps: [
@@ -829,15 +946,14 @@ function buildSineExercises(difficulty: Difficulty, v: number): ExerciseItem[] {
         hint: 'Relaciona b / sen B con c / sen C.',
         diagram: {
           kind: 'oblique',
+          unit: 'm',
           a: a2,
           b: p2.b,
           c: c2,
           A: A2,
-          aLabel: 'a',
-          bLabel: `${p2.b} m`,
-          cLabel: 'c = ?',
-          BLabel: `${p2.B}°`,
-          CLabel: `${p2.C}°`,
+          bGiven: `${p2.b} m`,
+          BGiven: `${p2.B}°`,
+          CGiven: `${p2.C}°`,
           highlightSide: 'c',
         },
         steps: [
@@ -865,15 +981,14 @@ function buildSineExercises(difficulty: Difficulty, v: number): ExerciseItem[] {
         hint: 'Despeja sen B = (b · sen A) / a y aplica arcsen.',
         diagram: {
           kind: 'oblique',
+          unit: 'cm',
           a: p3.a,
           b: p3.b,
           c: c3,
           A: p3.A,
-          aLabel: `${p3.a} cm`,
-          bLabel: `${p3.b} cm`,
-          cLabel: 'c',
-          ALabel: `${p3.A}°`,
-          BLabel: 'B = ?',
+          aGiven: `${p3.a} cm`,
+          bGiven: `${p3.b} cm`,
+          AGiven: `${p3.A}°`,
           highlightAngle: 'B',
         },
         steps: [
@@ -947,15 +1062,14 @@ function buildSineExercises(difficulty: Difficulty, v: number): ExerciseItem[] {
         hint: 'Primero calcula el ángulo C = 180° − A − B para tener la pareja completa (c, C).',
         diagram: {
           kind: 'oblique',
+          unit: 'm',
           a: a1,
           b: b1,
           c: p1.c,
           A: p1.A,
-          aLabel: 'a = ?',
-          bLabel: 'b',
-          cLabel: `${p1.c} m`,
-          ALabel: `${p1.A}°`,
-          BLabel: `${p1.B}°`,
+          cGiven: `${p1.c} m`,
+          AGiven: `${p1.A}°`,
+          BGiven: `${p1.B}°`,
           highlightSide: 'a',
         },
         steps: [
@@ -983,15 +1097,15 @@ function buildSineExercises(difficulty: Difficulty, v: number): ExerciseItem[] {
         hint: 'Recuerda la forma extendida del teorema del seno: a / sen A = 2R.',
         diagram: {
           kind: 'oblique',
+          unit: 'cm',
           a: p2.a,
           b: b2,
           c: c2,
           A: p2.A,
-          aLabel: `${p2.a} cm`,
-          bLabel: 'b',
-          cLabel: 'c',
-          ALabel: `${p2.A}°`,
-          highlightSide: 'a',
+          aGiven: `${p2.a} cm`,
+          AGiven: `${p2.A}°`,
+          onlyExtraSolved: true,
+          extraSolved: `Radio circunscrito R = ${fmtEs(R2, 2)} cm`,
         },
         steps: [
           {
@@ -1018,14 +1132,14 @@ function buildSineExercises(difficulty: Difficulty, v: number): ExerciseItem[] {
         hint: 'Halla primero el ángulo B con el teorema del seno, deduce C = 180° − A − B y calcula c.',
         diagram: {
           kind: 'oblique',
+          unit: 'cm',
           a: p3.a,
           b: p3.b,
           c: c3,
           A: p3.A,
-          aLabel: `${p3.a} cm`,
-          bLabel: `${p3.b} cm`,
-          cLabel: 'c = ?',
-          ALabel: `${p3.A}°`,
+          aGiven: `${p3.a} cm`,
+          bGiven: `${p3.b} cm`,
+          AGiven: `${p3.A}°`,
           highlightSide: 'c',
         },
         steps: [
@@ -1096,16 +1210,16 @@ function buildSineExercises(difficulty: Difficulty, v: number): ExerciseItem[] {
       hint: 'Halla primero la solución aguda B₁ = arcsen((b·sen A)/a) y luego su suplementario B₂ = 180° − B₁.',
       diagram: {
         kind: 'oblique',
+        unit: 'cm',
         a: p1.a,
         b: p1.b,
         c: c1Small,
         A: p1.A,
-        aLabel: `${p1.a} cm`,
-        bLabel: `${p1.b} cm`,
-        cLabel: 'c₂',
-        ALabel: `${p1.A}°`,
-        BLabel: 'B₂ = ?',
+        aGiven: `${p1.a} cm`,
+        bGiven: `${p1.b} cm`,
+        AGiven: `${p1.A}°`,
         highlightAngle: 'B',
+        extraSolved: `Solución aguda B₁ = ${fmtEs(B1Acute, 2)}° · Obtusa B₂ = ${fmtEs(B1Obtuse, 2)}°`,
       },
       steps: [
         {
@@ -1132,15 +1246,16 @@ function buildSineExercises(difficulty: Difficulty, v: number): ExerciseItem[] {
       hint: 'Calcula B₁ agudo, luego C₁ = 180° − A − B₁ y finalmente c₁ = a·sen C₁ / sen A.',
       diagram: {
         kind: 'oblique',
+        unit: 'm',
         a: p2.a,
         b: p2.b,
         c: c2Large,
         A: p2.A,
-        aLabel: `${p2.a} m`,
-        bLabel: `${p2.b} m`,
-        cLabel: 'c₁ = ?',
-        ALabel: `${p2.A}°`,
+        aGiven: `${p2.a} m`,
+        bGiven: `${p2.b} m`,
+        AGiven: `${p2.A}°`,
         highlightSide: 'c',
+        extraSolved: `Mayor lado c₁ = ${fmtEs(c2Large, 2)} m (con B₁ = ${fmtEs(B2Acute, 2)}°)`,
       },
       steps: [
         {
@@ -1167,15 +1282,15 @@ function buildSineExercises(difficulty: Difficulty, v: number): ExerciseItem[] {
       hint: 'Halla b con el teorema del seno, calcula C = 180° − A − B y usa S = ½ · a · b · sen C.',
       diagram: {
         kind: 'oblique',
+        unit: 'cm',
         a: p3.a,
         b: b3,
         c: c3,
         A: p3.A,
-        aLabel: `${p3.a} cm`,
-        bLabel: 'b',
-        cLabel: 'c',
-        ALabel: `${p3.A}°`,
-        BLabel: `${p3.B}°`,
+        aGiven: `${p3.a} cm`,
+        AGiven: `${p3.A}°`,
+        BGiven: `${p3.B}°`,
+        extraSolved: `Área S = ${fmtEs(area3, 2)} cm²`,
       },
       steps: [
         {
@@ -1238,14 +1353,14 @@ function buildCosineExercises(difficulty: Difficulty, v: number): ExerciseItem[]
         hint: 'Aplica a = √(b² + c² − 2bc·cos A).',
         diagram: {
           kind: 'oblique',
+          unit: 'cm',
           a: a1,
           b: p1.b,
           c: p1.c,
           A: p1.A,
-          aLabel: 'a = ?',
-          bLabel: `${p1.b} cm`,
-          cLabel: `${p1.c} cm`,
-          ALabel: `${p1.A}°`,
+          bGiven: `${p1.b} cm`,
+          cGiven: `${p1.c} cm`,
+          AGiven: `${p1.A}°`,
           highlightSide: 'a',
         },
         steps: [
@@ -1273,14 +1388,14 @@ function buildCosineExercises(difficulty: Difficulty, v: number): ExerciseItem[]
         hint: 'Recuerda que el coseno de un ángulo obtuso es negativo, por lo que −2bc·cos A sumará positivo.',
         diagram: {
           kind: 'oblique',
+          unit: 'm',
           a: a2,
           b: p2.b,
           c: p2.c,
           A: p2.A,
-          aLabel: 'a = ?',
-          bLabel: `${p2.b} m`,
-          cLabel: `${p2.c} m`,
-          ALabel: `${p2.A}°`,
+          bGiven: `${p2.b} m`,
+          cGiven: `${p2.c} m`,
+          AGiven: `${p2.A}°`,
           highlightSide: 'a',
         },
         steps: [
@@ -1308,14 +1423,14 @@ function buildCosineExercises(difficulty: Difficulty, v: number): ExerciseItem[]
         hint: 'Despeja cos A = (b² + c² − a²) / (2bc) y aplica arccos.',
         diagram: {
           kind: 'oblique',
+          unit: 'cm',
           a: p3.a,
           b: p3.b,
           c: p3.c,
           A: A3,
-          aLabel: `${p3.a} cm`,
-          bLabel: `${p3.b} cm`,
-          cLabel: `${p3.c} cm`,
-          ALabel: 'A = ?',
+          aGiven: `${p3.a} cm`,
+          bGiven: `${p3.b} cm`,
+          cGiven: `${p3.c} cm`,
           highlightAngle: 'A',
         },
         steps: [
@@ -1383,14 +1498,14 @@ function buildCosineExercises(difficulty: Difficulty, v: number): ExerciseItem[]
         hint: 'El mayor ángulo se opone siempre al lado más largo. Un coseno negativo indica que el ángulo es obtuso.',
         diagram: {
           kind: 'oblique',
+          unit: 'm',
           a: p1.a,
           b: p1.b,
           c: p1.c,
           A: A1,
-          aLabel: `${p1.a} m`,
-          bLabel: `${p1.b} m`,
-          cLabel: `${p1.c} m`,
-          ALabel: 'A = ?',
+          aGiven: `${p1.a} m`,
+          bGiven: `${p1.b} m`,
+          cGiven: `${p1.c} m`,
           highlightAngle: 'A',
         },
         steps: [
@@ -1418,15 +1533,14 @@ function buildCosineExercises(difficulty: Difficulty, v: number): ExerciseItem[]
         hint: 'Primero calcula el lado a con el teorema del coseno y después halla B con coseno o seno.',
         diagram: {
           kind: 'oblique',
+          unit: 'cm',
           a: a2,
           b: p2.b,
           c: p2.c,
           A: p2.A,
-          aLabel: 'a',
-          bLabel: `${p2.b} cm`,
-          cLabel: `${p2.c} cm`,
-          ALabel: `${p2.A}°`,
-          BLabel: 'B = ?',
+          bGiven: `${p2.b} cm`,
+          cGiven: `${p2.c} cm`,
+          AGiven: `${p2.A}°`,
           highlightAngle: 'B',
         },
         steps: [
@@ -1454,15 +1568,15 @@ function buildCosineExercises(difficulty: Difficulty, v: number): ExerciseItem[]
         hint: 'La diagonal mayor se opone al ángulo obtuso del paralelogramo, que mide 180° − ángulo agudo.',
         diagram: {
           kind: 'oblique',
+          unit: 'cm',
           a: diag,
           b: p3.b,
           c: p3.c,
           A: obtuse,
-          aLabel: 'D = ?',
-          bLabel: `${p3.b} cm`,
-          cLabel: `${p3.c} cm`,
-          ALabel: `${obtuse}°`,
+          bGiven: `${p3.b} cm`,
+          cGiven: `${p3.c} cm`,
           highlightSide: 'a',
+          extraSolved: `Ángulo obtuso = 180° − ${p3.ang}° = ${obtuse}° · Diagonal D = ${fmtEs(diag, 2)} cm`,
         },
         steps: [
           {
@@ -1531,14 +1645,15 @@ function buildCosineExercises(difficulty: Difficulty, v: number): ExerciseItem[]
       hint: 'Halla el ángulo A con el teorema del coseno y después calcula S = ½ · b · c · sen A.',
       diagram: {
         kind: 'oblique',
+        unit: 'm',
         a: p1.a,
         b: p1.b,
         c: p1.c,
         A: A1,
-        aLabel: `${p1.a} m`,
-        bLabel: `${p1.b} m`,
-        cLabel: `${p1.c} m`,
-        ALabel: 'A',
+        aGiven: `${p1.a} m`,
+        bGiven: `${p1.b} m`,
+        cGiven: `${p1.c} m`,
+        extraSolved: `Área S = ${fmtEs(area1, 2)} m²`,
       },
       steps: [
         {
@@ -1565,14 +1680,15 @@ function buildCosineExercises(difficulty: Difficulty, v: number): ExerciseItem[]
       hint: 'En el subtriángulo ABM conoces AM = b/2, AB = c y el ángulo comprendido A.',
       diagram: {
         kind: 'oblique',
+        unit: 'cm',
         a: a2,
         b: p2.b,
         c: p2.c,
         A: p2.A,
-        aLabel: 'a',
-        bLabel: `${p2.b} cm`,
-        cLabel: `${p2.c} cm`,
-        ALabel: `${p2.A}°`,
+        bGiven: `${p2.b} cm`,
+        cGiven: `${p2.c} cm`,
+        AGiven: `${p2.A}°`,
+        extraSolved: `AM = ${fmtClean(halfB)} cm · Mediana BM = ${fmtEs(med, 2)} cm`,
       },
       steps: [
         {
@@ -1599,15 +1715,16 @@ function buildCosineExercises(difficulty: Difficulty, v: number): ExerciseItem[]
       hint: 'Multiplica cada velocidad por el tiempo para obtener los dos lados y luego aplica el teorema del coseno.',
       diagram: {
         kind: 'oblique',
+        unit: 'km',
         a: sep,
         b: d1,
         c: d2,
         A: p3.ang,
-        aLabel: 'd = ?',
-        bLabel: `${fmtClean(d1)} km`,
-        cLabel: `${fmtClean(d2)} km`,
-        ALabel: `${p3.ang}°`,
+        bGiven: `${p3.v1} km/h · ${fmtClean(p3.t)} h`,
+        cGiven: `${p3.v2} km/h · ${fmtClean(p3.t)} h`,
+        AGiven: `${p3.ang}°`,
         highlightSide: 'a',
+        extraSolved: `d₁ = ${fmtClean(d1)} km · d₂ = ${fmtClean(d2)} km · Separación d = ${fmtEs(sep, 2)} km`,
       },
       steps: [
         {
@@ -1673,13 +1790,16 @@ function buildDoubleTangentExercises(difficulty: Difficulty, v: number): Exercis
         diagram: {
           kind: 'double-tangent',
           mode: 'same',
+          unit: 'm',
           alphaDeg: p1.alpha,
           betaDeg: p1.beta,
-          dLabel: `${p1.d} m`,
-          hLabel: 'h = ?',
-          xLabel: 'x',
-          alphaLabel: `${p1.alpha}°`,
-          betaLabel: `${p1.beta}°`,
+          d: p1.d,
+          h: h1,
+          x: x1,
+          dGiven: `${p1.d} m`,
+          alphaGiven: `${p1.alpha}°`,
+          betaGiven: `${p1.beta}°`,
+          unknownKey: 'h',
         },
         steps: [
           {
@@ -1712,13 +1832,16 @@ function buildDoubleTangentExercises(difficulty: Difficulty, v: number): Exercis
         diagram: {
           kind: 'double-tangent',
           mode: 'same',
+          unit: 'm',
           alphaDeg: p2.alpha,
           betaDeg: p2.beta,
-          dLabel: `${p2.d} m`,
-          hLabel: 'h',
-          xLabel: 'x = ?',
-          alphaLabel: `${p2.alpha}°`,
-          betaLabel: `${p2.beta}°`,
+          d: p2.d,
+          h: h2,
+          x: x2,
+          dGiven: `${p2.d} m`,
+          alphaGiven: `${p2.alpha}°`,
+          betaGiven: `${p2.beta}°`,
+          unknownKey: 'x',
         },
         steps: [
           {
@@ -1746,12 +1869,17 @@ function buildDoubleTangentExercises(difficulty: Difficulty, v: number): Exercis
         diagram: {
           kind: 'double-tangent',
           mode: 'opposite',
+          unit: 'm',
           alphaDeg: p3.alpha,
           betaDeg: p3.beta,
-          dLabel: `${p3.d} m`,
-          hLabel: 'h = ?',
-          alphaLabel: `${p3.alpha}°`,
-          betaLabel: `${p3.beta}°`,
+          d: p3.d,
+          h: h3,
+          x1: h3 / tanD(p3.alpha),
+          x2: h3 / tanD(p3.beta),
+          dGiven: `${p3.d} m`,
+          alphaGiven: `${p3.alpha}°`,
+          betaGiven: `${p3.beta}°`,
+          unknownKey: 'h',
         },
         steps: [
           {
@@ -1821,13 +1949,17 @@ function buildDoubleTangentExercises(difficulty: Difficulty, v: number): Exercis
         diagram: {
           kind: 'double-tangent',
           mode: 'same',
+          unit: 'm',
           alphaDeg: p1.alpha,
           betaDeg: p1.beta,
-          dLabel: `${p1.d} m`,
-          hLabel: 'h',
-          xLabel: 'x',
-          alphaLabel: `${p1.alpha}°`,
-          betaLabel: `${p1.beta}°`,
+          d: p1.d,
+          h: hTri1,
+          x: hTri1 / tanD(p1.beta),
+          dGiven: `${p1.d} m`,
+          alphaGiven: `${p1.alpha}°`,
+          betaGiven: `${p1.beta}°`,
+          unknownKey: 'h',
+          extraSolved: `Altura total = ${fmtEs(hTri1, 2)} + ${fmtClean(p1.eye)} = ${fmtEs(hTotal1, 2)} m`,
         },
         steps: [
           {
@@ -1855,13 +1987,16 @@ function buildDoubleTangentExercises(difficulty: Difficulty, v: number): Exercis
         diagram: {
           kind: 'double-tangent',
           mode: 'same',
+          unit: 'm',
           alphaDeg: p2.alpha,
           betaDeg: p2.beta,
-          dLabel: 'd = ?',
-          hLabel: `${p2.h} m`,
-          xLabel: 'x',
-          alphaLabel: `${p2.alpha}°`,
-          betaLabel: `${p2.beta}°`,
+          d: d2,
+          h: p2.h,
+          x: xNear2,
+          hGiven: `${p2.h} m`,
+          alphaGiven: `${p2.alpha}°`,
+          betaGiven: `${p2.beta}°`,
+          unknownKey: 'd',
         },
         steps: [
           {
@@ -1889,12 +2024,17 @@ function buildDoubleTangentExercises(difficulty: Difficulty, v: number): Exercis
         diagram: {
           kind: 'double-tangent',
           mode: 'opposite',
+          unit: 'm',
           alphaDeg: p3.alpha,
           betaDeg: p3.beta,
-          dLabel: `${p3.d} m`,
-          hLabel: 'h',
-          alphaLabel: `${p3.alpha}°`,
-          betaLabel: `${p3.beta}°`,
+          d: p3.d,
+          h: h3,
+          x1: x1_3,
+          x2: p3.d - x1_3,
+          dGiven: `${p3.d} m`,
+          alphaGiven: `${p3.alpha}°`,
+          betaGiven: `${p3.beta}°`,
+          unknownKey: 'x1',
         },
         steps: [
           {
@@ -1960,11 +2100,16 @@ function buildDoubleTangentExercises(difficulty: Difficulty, v: number): Exercis
       hint: 'Halla primero la distancia x al edificio usando el ángulo de la base (tg α = H_edificio / x), y después la altura total con tg β.',
       diagram: {
         kind: 'right',
-        aLabel: 'visual',
-        bLabel: `${p1.baseH} + a`,
-        cLabel: 'x',
-        angleBLabel: `${p1.alpha}° / ${p1.beta}°`,
+        unit: 'm',
+        a: Math.hypot(dist1, totalH1),
+        b: totalH1,
+        c: dist1,
+        B: p1.beta,
+        C: 90 - p1.beta,
+        bGiven: `${p1.baseH} m`,
+        angleBGiven: `${p1.alpha}° / ${p1.beta}°`,
         unknownKey: 'b',
+        extraSolved: `H total = ${fmtEs(totalH1, 2)} m · Antena = ${fmtEs(antenna1, 2)} m`,
       },
       steps: [
         {
@@ -1992,13 +2137,16 @@ function buildDoubleTangentExercises(difficulty: Difficulty, v: number): Exercis
       diagram: {
         kind: 'double-tangent',
         mode: 'same',
+        unit: 'm',
         alphaDeg: p2.alpha,
         betaDeg: p2.beta,
-        dLabel: `${p2.d} m`,
-        hLabel: 'h',
-        xLabel: 'x',
-        alphaLabel: `${p2.alpha}°`,
-        betaLabel: `${p2.beta}°`,
+        d: p2.d,
+        h: h2,
+        x: h2 / tanD(p2.beta),
+        dGiven: `${p2.d} m`,
+        alphaGiven: `${p2.alpha}°`,
+        betaGiven: `${p2.beta}°`,
+        extraSolved: `Cable desde B: L = ${fmtEs(visual2, 2)} m`,
       },
       steps: [
         {
@@ -2026,12 +2174,17 @@ function buildDoubleTangentExercises(difficulty: Difficulty, v: number): Exercis
       diagram: {
         kind: 'double-tangent',
         mode: 'opposite',
+        unit: 'm',
         alphaDeg: p3.alpha,
         betaDeg: p3.beta,
-        dLabel: `${p3.d} m`,
-        hLabel: 'h',
-        alphaLabel: `${p3.alpha}°`,
-        betaLabel: `${p3.beta}°`,
+        d: p3.d,
+        h: h3,
+        x1: h3 / tanD(p3.alpha),
+        x2: h3 / tanD(p3.beta),
+        dGiven: `${p3.d} m`,
+        alphaGiven: `${p3.alpha}°`,
+        betaGiven: `${p3.beta}°`,
+        extraSolved: `Distancia visual desde A: d_A = ${fmtEs(distA3, 2)} m`,
       },
       steps: [
         {
@@ -2097,10 +2250,14 @@ function buildProblemExercises(difficulty: Difficulty, v: number): ExerciseItem[
         hint: 'La escalera es la hipotenusa y la altura sobre la pared es el cateto opuesto al ángulo con el suelo.',
         diagram: {
           kind: 'right',
-          aLabel: `${fmtClean(p1.L)} m`,
-          bLabel: 'h = ?',
-          cLabel: 'suelo',
-          angleBLabel: `${p1.ang}°`,
+          unit: 'm',
+          a: p1.L,
+          b: h1,
+          c: p1.L * cosD(p1.ang),
+          B: p1.ang,
+          C: 90 - p1.ang,
+          aGiven: `${fmtClean(p1.L)} m`,
+          angleBGiven: `${p1.ang}°`,
           unknownKey: 'b',
         },
         steps: [
@@ -2128,10 +2285,14 @@ function buildProblemExercises(difficulty: Difficulty, v: number): ExerciseItem[
         hint: 'Relaciona la altura (opuesto) con la sombra (contiguo) mediante la tangente.',
         diagram: {
           kind: 'right',
-          aLabel: 'rayo solar',
-          bLabel: 'h = ?',
-          cLabel: `${p2.s} m`,
-          angleBLabel: `${p2.ang}°`,
+          unit: 'm',
+          a: p2.s / cosD(p2.ang),
+          b: h2,
+          c: p2.s,
+          B: p2.ang,
+          C: 90 - p2.ang,
+          cGiven: `${p2.s} m`,
+          angleBGiven: `${p2.ang}°`,
           unknownKey: 'b',
         },
         steps: [
@@ -2159,10 +2320,14 @@ function buildProblemExercises(difficulty: Difficulty, v: number): ExerciseItem[
         hint: 'El recorrido por la orilla y la anchura forman un ángulo recto.',
         diagram: {
           kind: 'right',
-          aLabel: 'visual',
-          bLabel: 'w = ?',
-          cLabel: `${p3.base} m`,
-          angleBLabel: `${p3.ang}°`,
+          unit: 'm',
+          a: p3.base / cosD(p3.ang),
+          b: w3,
+          c: p3.base,
+          B: p3.ang,
+          C: 90 - p3.ang,
+          cGiven: `${p3.base} m`,
+          angleBGiven: `${p3.ang}°`,
           unknownKey: 'b',
         },
         steps: [
@@ -2230,14 +2395,14 @@ function buildProblemExercises(difficulty: Difficulty, v: number): ExerciseItem[
         hint: 'Conoces dos lados y el ángulo comprendido: aplica el teorema del coseno.',
         diagram: {
           kind: 'oblique',
+          unit: 'm',
           a: d1,
           b: p1.b,
           c: p1.c,
           A: p1.A,
-          aLabel: 'AB = ?',
-          bLabel: `${p1.b} m`,
-          cLabel: `${p1.c} m`,
-          ALabel: `${p1.A}°`,
+          bGiven: `${p1.b} m`,
+          cGiven: `${p1.c} m`,
+          AGiven: `${p1.A}°`,
           highlightSide: 'a',
         },
         steps: [
@@ -2265,15 +2430,14 @@ function buildProblemExercises(difficulty: Difficulty, v: number): ExerciseItem[
         hint: 'Calcula primero el ángulo en el barco C = 180° − A − B y luego aplica el teorema del seno.',
         diagram: {
           kind: 'oblique',
+          unit: 'km',
           a: a2,
           b: b2,
           c: p2.c,
           A: p2.A,
-          aLabel: 'BC',
-          bLabel: 'AC = ?',
-          cLabel: `${p2.c} km`,
-          ALabel: `${p2.A}°`,
-          BLabel: `${p2.B}°`,
+          cGiven: `${p2.c} km`,
+          AGiven: `${p2.A}°`,
+          BGiven: `${p2.B}°`,
           highlightSide: 'b',
         },
         steps: [
@@ -2301,14 +2465,14 @@ function buildProblemExercises(difficulty: Difficulty, v: number): ExerciseItem[
         hint: 'Con los tres lados conocidos, aplica cos A = (b² + c² − a²) / (2bc).',
         diagram: {
           kind: 'oblique',
+          unit: 'm',
           a: p3.a,
           b: p3.b,
           c: p3.c,
           A: A3,
-          aLabel: `${p3.a} m`,
-          bLabel: `${p3.b} m`,
-          cLabel: `${p3.c} m`,
-          ALabel: 'A = ?',
+          aGiven: `${p3.a} m`,
+          bGiven: `${p3.b} m`,
+          cGiven: `${p3.c} m`,
           highlightAngle: 'A',
         },
         steps: [
@@ -2380,16 +2544,15 @@ function buildProblemExercises(difficulty: Difficulty, v: number): ExerciseItem[
       hint: 'Al alejarse de la vertical, el ángulo interior en la base de la torre es 90° + inclinación. Halla el ángulo en la cúspide y aplica el teorema del seno.',
       diagram: {
         kind: 'oblique',
+        unit: 'm',
         a: towerL1,
         b: (p1.dist * sinD(baseAngle1)) / sinD(topAngle1),
         c: p1.dist,
         A: p1.elev,
-        aLabel: 'L = ?',
-        bLabel: 'visual',
-        cLabel: `${p1.dist} m`,
-        ALabel: `${p1.elev}°`,
-        BLabel: `${baseAngle1}°`,
+        cGiven: `${p1.dist} m`,
+        AGiven: `${p1.elev}°`,
         highlightSide: 'a',
+        extraSolved: `Inclinación ${p1.lean}° → B = ${baseAngle1}° · C = ${topAngle1}° · L = ${fmtEs(towerL1, 2)} m`,
       },
       steps: [
         {
@@ -2417,13 +2580,16 @@ function buildProblemExercises(difficulty: Difficulty, v: number): ExerciseItem[
       diagram: {
         kind: 'double-tangent',
         mode: 'same',
+        unit: 'm',
         alphaDeg: p2.alpha,
         betaDeg: p2.beta,
-        dLabel: `${p2.d} m`,
-        hLabel: 'h = ?',
-        xLabel: 'x',
-        alphaLabel: `${p2.alpha}°`,
-        betaLabel: `${p2.beta}°`,
+        d: p2.d,
+        h: mountainH2,
+        x: mountainH2 / tanD(p2.beta),
+        dGiven: `${p2.d} m`,
+        alphaGiven: `${p2.alpha}°`,
+        betaGiven: `${p2.beta}°`,
+        unknownKey: 'h',
       },
       steps: [
         {
@@ -2450,16 +2616,16 @@ function buildProblemExercises(difficulty: Difficulty, v: number): ExerciseItem[
       hint: 'Primero resuelve el triángulo horizontal ABP con el teorema del seno para hallar AP; luego usa tg(elevación) = h / AP.',
       diagram: {
         kind: 'oblique',
+        unit: 'm',
         a: BP3,
         b: AP3,
         c: p3.c,
         A: p3.A,
-        aLabel: 'BP',
-        bLabel: 'AP',
-        cLabel: `${p3.c} m`,
-        ALabel: `${p3.A}°`,
-        BLabel: `${p3.B}°`,
+        cGiven: `${p3.c} m`,
+        AGiven: `${p3.A}°`,
+        BGiven: `${p3.B}°`,
         highlightSide: 'b',
+        extraSolved: `AP = ${fmtEs(AP3, 2)} m · Altura antena h = ${fmtEs(towerH3, 2)} m`,
       },
       steps: [
         {
