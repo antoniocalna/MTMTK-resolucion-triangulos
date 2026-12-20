@@ -1,0 +1,99 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --theme-rgb: 28, 43, 140;
+    --theme-hex: #1c2b8c;
+    --theme-hover: #15216e;
+    --theme-soft: rgba(28, 43, 140, 0.05);
+    --theme-soft-strong: rgba(28, 43, 140, 0.1);
+    --theme-border: rgba(28, 43, 140, 0.18);
+  }
+
+  .dark {
+    --theme-soft: rgba(28, 43, 140, 0.16);
+    --theme-soft-strong: rgba(99, 125, 255, 0.18);
+    --theme-border: rgba(124, 148, 255, 0.25);
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+}
+
+.font-brand {
+  font-family: 'Gatore', 'Gabarito', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+
+.font-display {
+  font-family: 'Fraunces', Georgia, serif;
+  text-wrap: balance;
+}
+
+.font-mono-math {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Lab tinted container surfaces derived from RGB(28, 43, 140) */
+.lab-shell {
+  background-color: rgba(28, 43, 140, 0.045);
+  border-color: rgba(28, 43, 140, 0.16);
+}
+
+.dark .lab-shell {
+  background-color: rgba(28, 43, 140, 0.14);
+  border-color: rgba(130, 152, 255, 0.22);
+}
+
+.lab-controls {
+  background-color: rgba(28, 43, 140, 0.055);
+  border-color: rgba(28, 43, 140, 0.14);
+}
+
+.dark .lab-controls {
+  background-color: rgba(15, 23, 42, 0.78);
+  border-color: rgba(130, 152, 255, 0.2);
+}
+
+/* Range input styling aligned with thematic color */
+input[type='range'].math-slider {
+  accent-color: #1c2b8c;
+  cursor: pointer;
+}
+
+.dark input[type='range'].math-slider {
+  accent-color: #7c94ff;
+}
+
+/* KaTeX typography polish */
+.katex {
+  font-size: 1.05em;
+}
+
+.katex-display {
+  margin: 0.65em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+}
+
+.dark .katex {
+  color: #f3f0ea;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
