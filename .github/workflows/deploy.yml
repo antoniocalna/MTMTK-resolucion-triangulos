@@ -2,7 +2,7 @@ name: Desplegar en GitHub Pages
 
 on:
   push:
-    branches: ['main']
+    branches: ['main', 'master']
   workflow_dispatch:
 
 permissions:
@@ -24,11 +24,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: 'npm'
       - name: Instalar dependencias
-        run: npm ci
+        run: npm install --no-audit --no-fund
       - name: Comprobar tipos y compilar
         run: npm run lint && npm run build
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
       - name: Subir artefacto estático
         uses: actions/upload-pages-artifact@v3
         with:
